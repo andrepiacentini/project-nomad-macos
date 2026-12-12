@@ -16,12 +16,14 @@ import CuratedCollectionCard from '~/components/CuratedCollectionCard'
 import type { CollectionWithStatus } from '../../../types/collections'
 import ActiveDownloads from '~/components/ActiveDownloads'
 import Alert from '~/components/Alert'
+import { Trans, useTranslation } from 'react-i18next'
 
 const CURATED_COLLECTIONS_KEY = 'curated-map-collections'
 
 export default function MapsManager(props: {
   maps: { baseAssetsExist: boolean; regionFiles: FileEntry[] }
 }) {
+  const { t } = useTranslation('maps')
   const queryClient = useQueryClient()
   const { openModal, closeAllModals } = useModals()
   const { addNotification } = useNotifications()
@@ -50,7 +52,7 @@ export default function MapsManager(props: {
       if (res.success) {
         addNotification({
           type: 'success',
-          message: 'Base map assets downloaded successfully.',
+          message: t('manager.notifications.baseAssetsDownloaded'),
         })
         router.reload()
       }
@@ -58,7 +60,7 @@ export default function MapsManager(props: {
       console.error('Error downloading base assets:', error)
       addNotification({
         type: 'error',
-        message: 'An error occurred while downloading the base map assets. Please try again.',
+        message: t('manager.notifications.baseAssetsError'),
       })
     } finally {
       setDownloading(false)
@@ -71,7 +73,7 @@ export default function MapsManager(props: {
       invalidateDownloads()
       addNotification({
         type: 'success',
-        message: `Download for collection "${record.name}" has been queued.`,
+        message: t('manager.notifications.collectionQueued', { name: record.name }),
       })
     } catch (error) {
       console.error('Error downloading collection:', error)
@@ -84,7 +86,7 @@ export default function MapsManager(props: {
       invalidateDownloads()
       addNotification({
         type: 'success',
-        message: 'Download has been queued.',
+        message: t('manager.notifications.downloadQueued'),
       })
     } catch (error) {
       console.error('Error downloading custom file:', error)
@@ -94,18 +96,18 @@ export default function MapsManager(props: {
   async function confirmDeleteFile(file: FileEntry) {
     openModal(
       <StyledModal
-        title="Confirm Delete?"
+        title={t('manager.confirmDelete.title')}
         onConfirm={() => {
           closeAllModals()
         }}
         onCancel={closeAllModals}
         open={true}
-        confirmText="Delete"
-        cancelText="Cancel"
+        confirmText={t('actions.delete', { ns: 'common' })}
+        cancelText={t('actions.cancel', { ns: 'common' })}
         confirmVariant="danger"
       >
         <p className="text-gray-700">
-          Are you sure you want to delete {file.name}? This action cannot be undone.
+          {t('manager.confirmDelete.body', { name: file.name })}
         </p>
       </StyledModal>,
       'confirm-delete-file-modal'
@@ -116,12 +118,12 @@ export default function MapsManager(props: {
     const isCollection = 'resources' in record
     openModal(
       <StyledModal
-        title="Confirm Download?"
+        title={t('manager.confirmDownload.title')}
         onConfirm={() => {
           if (isCollection) {
             if (record.all_installed) {
               addNotification({
-                message: `All resources in the collection "${record.name}" have already been downloaded.`,
+                message: t('manager.notifications.alreadyDownloaded', { name: record.name }),
                 type: 'info',
               })
               return
@@ -132,14 +134,17 @@ export default function MapsManager(props: {
         }}
         onCancel={closeAllModals}
         open={true}
-        confirmText="Download"
-        cancelText="Cancel"
+        confirmText={t('actions.download', { ns: 'common' })}
+        cancelText={t('actions.cancel', { ns: 'common' })}
         confirmVariant="primary"
       >
         <p className="text-gray-700">
-          Are you sure you want to download <strong>{isCollection ? record.name : record}</strong>?
-          It may take some time for it to be available depending on the file size and your internet
-          connection.
+          <Trans
+            t={t}
+            i18nKey="manager.confirmDownload.body"
+            values={{ name: isCollection ? record.name : String(record) }}
+            components={{ strong: <strong /> }}
+          />
         </p>
       </StyledModal>,
       'confirm-download-file-modal'
@@ -149,8 +154,10 @@ export default function MapsManager(props: {
   async function openDownloadModal() {
     openModal(
       <DownloadURLModal
-        title="Download Map File"
-        suggestedURL="e.g. https://github.com/Crosstalk-Solutions/project-nomad-maps/raw/refs/heads/master/pmtiles/california.pmtiles"
+        title={t('manager.downloadModal.title')}
+        suggestedURL={t('manager.downloadModal.suggestedUrl', {
+          url: 'https://github.com/Crosstalk-Solutions/project-nomad-maps/raw/refs/heads/master/pmtiles/california.pmtiles',
+        })}
         onCancel={() => closeAllModals()}
         onPreflightSuccess={async (url) => {
           await downloadCustomFile(url)
@@ -165,7 +172,7 @@ export default function MapsManager(props: {
     mutationFn: () => api.refreshManifests(),
     onSuccess: () => {
       addNotification({
-        message: 'Successfully refreshed map collections.',
+        message: t('manager.notifications.collectionsRefreshed'),
         type: 'success',
       })
       queryClient.invalidateQueries({ queryKey: [CURATED_COLLECTIONS_KEY] })
@@ -174,13 +181,13 @@ export default function MapsManager(props: {
 
   return (
     <SettingsLayout>
-      <Head title="Maps Manager" />
+      <Head title={t('manager.pageTitle')} />
       <div className="xl:pl-72 w-full">
         <main className="px-12 py-6">
           <div className="flex items-center justify-between">
             <div className="flex flex-col">
-              <h1 className="text-4xl font-semibold mb-2">Maps Manager</h1>
-              <p className="text-gray-500">Manage your stored map files and explore new regions!</p>
+              <h1 className="text-4xl font-semibold mb-2">{t('manager.title')}</h1>
+              <p className="text-gray-500">{t('manager.subtitle')}</p>
             </div>
             <div className="flex space-x-4">
 
@@ -188,13 +195,13 @@ export default function MapsManager(props: {
           </div>
           {!props.maps.baseAssetsExist && (
             <Alert
-              title="The base map assets have not been installed. Please download them first to enable map functionality."
+              title={t('manager.baseAssetsMissing')}
               type="warning"
               variant="solid"
               className="my-4"
               buttonProps={{
                 variant: 'secondary',
-                children: 'Download Base Assets',
+                children: t('manager.downloadBaseAssets'),
                 icon: 'IconDownload',
                 loading: downloading,
                 onClick: () => downloadBaseAssets(),
@@ -202,13 +209,13 @@ export default function MapsManager(props: {
             />
           )}
           <div className="mt-8 mb-6 flex items-center justify-between">
-            <StyledSectionHeader title="Curated Map Regions" className="!mb-0" />
+            <StyledSectionHeader title={t('manager.curatedRegions')} className="!mb-0" />
             <StyledButton
               onClick={() => refreshManifests.mutate()}
               disabled={refreshManifests.isPending}
               icon="IconRefresh"
             >
-              Force Refresh Collections
+              {t('manager.forceRefresh')}
             </StyledButton>
           </div>
           <div className="!mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -220,18 +227,18 @@ export default function MapsManager(props: {
               />
             ))}
             {curatedCollections && curatedCollections.length === 0 && (
-              <p className="text-gray-500">No curated collections available.</p>
+              <p className="text-gray-500">{t('manager.noCollections')}</p>
             )}
           </div>
           <div className="mt-12 mb-6 flex items-center justify-between">
-            <StyledSectionHeader title="Stored Map Files" className="!mb-0" />
+            <StyledSectionHeader title={t('manager.storedFiles')} className="!mb-0" />
             <StyledButton
               variant="primary"
               onClick={openDownloadModal}
               loading={downloading}
               icon="IconCloudDownload"
             >
-              Download a Custom Map File
+              {t('manager.downloadCustom')}
             </StyledButton>
           </div>
           <StyledTable<FileEntry & { actions?: any }>
@@ -240,10 +247,10 @@ export default function MapsManager(props: {
             loading={false}
             compact
             columns={[
-              { accessor: 'name', title: 'Name' },
+              { accessor: 'name', title: t('manager.columns.name') },
               {
                 accessor: 'actions',
-                title: 'Actions',
+                title: t('manager.columns.actions'),
                 render: (record) => (
                   <div className="flex space-x-2">
                     <StyledButton
@@ -253,7 +260,7 @@ export default function MapsManager(props: {
                         confirmDeleteFile(record)
                       }}
                     >
-                      Delete
+                      {t('actions.delete', { ns: 'common' })}
                     </StyledButton>
                   </div>
                 ),

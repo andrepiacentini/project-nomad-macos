@@ -1,0 +1,107 @@
+{
+  "pageTitle": "System Update",
+  "heading": "System Update",
+  "subtitle": "Keep your Project N.O.M.A.D. instance up to date with the latest features and improvements.",
+  "unknownError": "Unknown error",
+  "errors": {
+    "fetchStatus": "Failed to fetch update status",
+    "startUpdate": "Failed to start update",
+    "fetchLogs": "Failed to fetch update logs",
+    "checkUpdates": "Failed to check for updates"
+  },
+  "notifications": {
+    "updateAvailable": "Update available: {{version}}",
+    "upToDate": "System is up to date",
+    "settingUpdated": "Setting updated successfully.",
+    "settingError": "There was an error updating the setting. Please try again.",
+    "subscribed": "Successfully subscribed to release notes!",
+    "subscribeFailed": "Failed to subscribe: {{error}}",
+    "subscribeError": "Error subscribing to release notes: {{error}}"
+  },
+  "alerts": {
+    "updateFailed": "Update Failed",
+    "containerRestartingTitle": "Container Restarting",
+    "containerRestartingMessage": "The admin container is restarting. This page will reload automatically when the update is complete.",
+    "connectionLostTitle": "Connection Temporarily Lost (Expected)",
+    "connectionLostMessage": "You may see error notifications while the backend restarts during the update. This is completely normal and expected. Connection should be restored momentarily.",
+    "backupTitle": "Backup Reminder",
+    "backupMessage": "While updates are designed to be safe, it's always recommended to backup any critical data before proceeding.",
+    "downtimeTitle": "Temporary Downtime",
+    "downtimeMessage": "Services will be briefly unavailable during the update process. This typically takes 2-5 minutes depending on your internet connection."
+  },
+  "status": {
+    "updateAvailable": "Update Available",
+    "upToDate": "System Up to Date",
+    "newVersion": "A new version ({{version}}) is available for your Project N.O.M.A.D. instance.",
+    "latestRunning": "Your system is running the latest version!",
+    "currentVersion": "Current Version",
+    "latestVersion": "Latest Version",
+    "progress": "{{progress}}% complete"
+  },
+  "stages": {
+    "idle": "Preparing Update",
+    "starting": "Starting",
+    "pulling": "Pulling",
+    "pulled": "Pulled",
+    "recreating": "Recreating",
+    "complete": "Complete",
+    "error": "Error"
+  },
+  "buttons": {
+    "startUpdate": "Start Update",
+    "noUpdate": "No Update Available",
+    "checkAgain": "Check Again",
+    "viewLogs": "View Update Logs",
+    "subscribe": "Subscribe"
+  },
+  "howItWorks": {
+    "title": "What happens during an update?",
+    "pullTitle": "Pull Latest Images",
+    "pullText": "Downloads the newest Docker images for all core containers",
+    "recreateTitle": "Recreate Containers",
+    "recreateText": "Safely stops and recreates all core containers with the new images",
+    "reloadTitle": "Automatic Reload",
+    "reloadText": "This page will automatically reload when the update is complete"
+  },
+  "earlyAccess": {
+    "title": "Early Access",
+    "label": "Enable Early Access",
+    "description": "Receive release candidate (RC) versions before they are officially released. Note: RC versions may contain bugs and are not recommended for environments where stability and data integrity are critical."
+  },
+  "newsletter": {
+    "heading": "Want to stay updated with the latest from Project N.O.M.A.D.? Subscribe to receive release notes directly to your inbox. Unsubscribe anytime.",
+    "placeholder": "Your email address",
+    "privacy": "We care about your privacy. Project N.O.M.A.D. will never share your email with third parties or send you spam."
+  },
+  "logs": {
+    "title": "Update Logs",
+    "empty": "No logs available yet..."
+  },
+  "content": {
+    "title": "Content Updates",
+    "description": "Check if newer versions of your installed ZIM files and maps are available.",
+    "checkButton": "Check for Content Updates",
+    "checkFailed": "Failed to check for content updates",
+    "issueTitle": "Update Check Issue",
+    "upToDateTitle": "All Content Up to Date",
+    "upToDateMessage": "All your installed content is running the latest available version.",
+    "available_one": "{{count}} update available",
+    "available_other": "{{count}} updates available",
+    "updateAll": "Update All ({{count}})",
+    "lastChecked": "Last checked: {{time}}",
+    "updateStarted": "Update started for {{id}}",
+    "startFailed": "Failed to start update",
+    "startFailedFor": "Failed to start update for {{id}}",
+    "started_one": "Started {{count}} update",
+    "started_other": "Started {{count}} updates",
+    "notStarted_one": "{{count}} update could not be started",
+    "notStarted_other": "{{count}} updates could not be started",
+    "applyFailed": "Failed to apply updates",
+    "columns": {
+      "title": "Title",
+      "type": "Type",
+      "version": "Version"
+    },
+    "typeMap": "Map"
+  }
+}

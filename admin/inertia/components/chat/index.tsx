@@ -11,6 +11,7 @@ import classNames from '~/lib/classNames'
 import { IconX } from '@tabler/icons-react'
 import { DEFAULT_QUERY_REWRITE_MODEL } from '../../../constants/ollama'
 import { useSystemSetting } from '~/hooks/useSystemSetting'
+import { useTranslation } from 'react-i18next'
 
 interface ChatProps {
   enabled: boolean
@@ -27,6 +28,7 @@ export default function Chat({
   suggestionsEnabled = false,
   streamingEnabled = true,
 }: ChatProps) {
+  const { t } = useTranslation('chat')
   const queryClient = useQueryClient()
   const { openModal, closeAllModals } = useModals()
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null)
@@ -101,7 +103,7 @@ export default function Chat({
       const assistantMessage: ChatMessage = {
         id: `msg-${Date.now()}-assistant`,
         role: 'assistant',
-        content: data.message?.content || 'Sorry, I could not generate a response.',
+        content: data.message?.content || t('errors.noResponse'),
         timestamp: new Date(),
       }
 
@@ -116,7 +118,7 @@ export default function Chat({
       const errorMessage: ChatMessage = {
         id: `msg-${Date.now()}-error`,
         role: 'assistant',
-        content: 'Sorry, there was an error processing your request. Please try again.',
+        content: t('errors.requestFailed'),
         timestamp: new Date(),
       }
       setMessages((prev) => [...prev, errorMessage])
@@ -151,22 +153,21 @@ export default function Chat({
   const handleClearHistory = useCallback(() => {
     openModal(
       <StyledModal
-        title="Clear All Chat History?"
+        title={t('clearHistory.title')}
         onConfirm={() => deleteAllSessionsMutation.mutate()}
         onCancel={closeAllModals}
         open={true}
-        confirmText="Clear All"
-        cancelText="Cancel"
+        confirmText={t('clearHistory.confirm')}
+        cancelText={t('actions.cancel', { ns: 'common' })}
         confirmVariant="danger"
       >
         <p className="text-gray-700">
-          Are you sure you want to delete all chat sessions? This action cannot be undone and all
-          conversations will be permanently deleted.
+          {t('clearHistory.body')}
         </p>
       </StyledModal>,
       'confirm-clear-history-modal'
     )
-  }, [openModal, closeAllModals, deleteAllSessionsMutation])
+  }, [openModal, closeAllModals, deleteAllSessionsMutation, t])
 
   const handleSessionSelect = useCallback(
     async (sessionId: string) => {
@@ -307,7 +308,7 @@ export default function Chat({
                 {
                   id: assistantMsgId,
                   role: 'assistant',
-                  content: 'Sorry, there was an error processing your request. Please try again.',
+                  content: t('errors.requestFailed'),
                   timestamp: new Date(),
                 },
               ]
@@ -339,7 +340,7 @@ export default function Chat({
         })
       }
     },
-    [activeSessionId, messages, selectedModel, chatMutation, queryClient, streamingEnabled]
+    [activeSessionId, messages, selectedModel, chatMutation, queryClient, streamingEnabled, t]
   )
 
   return (
@@ -360,17 +361,17 @@ export default function Chat({
       <div className="flex-1 flex flex-col min-h-0">
         <div className="px-6 py-3 border-b border-gray-200 bg-gray-50 flex items-center justify-between h-[75px] flex-shrink-0">
           <h2 className="text-lg font-semibold text-gray-800">
-            {activeSession?.title || 'New Chat'}
+            {activeSession?.title && activeSession.title !== 'New Chat' ? activeSession.title : t('newChat')}
           </h2>
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
               <label htmlFor="model-select" className="text-sm text-gray-600">
-                Model:
+                {t('header.modelLabel')}
               </label>
               {isLoadingModels ? (
-                <div className="text-sm text-gray-500">Loading models...</div>
+                <div className="text-sm text-gray-500">{t('header.loadingModels')}</div>
               ) : installedModels.length === 0 ? (
-                <div className="text-sm text-red-600">No models installed</div>
+                <div className="text-sm text-red-600">{t('header.noModelsInstalled')}</div>
               ) : (
                 <select
                   id="model-select"
@@ -394,6 +395,7 @@ export default function Chat({
                   }
                 }}
                 className="rounded-lg hover:bg-gray-100 transition-colors"
+                aria-label={t('close')}
               >
                 <IconX className="h-6 w-6 text-gray-500" />
               </button>

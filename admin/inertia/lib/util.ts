@@ -1,4 +1,5 @@
 import { Notification } from "~/context/NotificationContext"
+import i18n, { currentLocale } from "~/lib/i18n"
 
 // Global notification callback that can be set by the NotificationProvider
 let globalNotificationCallback: ((notification: Notification) => void) | null = null
@@ -13,12 +14,15 @@ export function capitalizeFirstLetter(str?: string | null): string {
 }
 
 export function formatBytes(bytes: number, decimals = 2): string {
-  if (bytes === 0) return '0 Bytes'
+  const bytesLabel = i18n.t('ui:units.bytes')
+  if (bytes === 0) return '0 ' + bytesLabel
   const k = 1024
   const dm = decimals < 0 ? 0 : decimals
-  const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB']
+  const sizes = [bytesLabel, 'KB', 'MB', 'GB', 'TB']
   const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i]
+  // Same rounding as before (up to `dm` decimals, trailing zeros dropped), with the locale's decimal separator
+  const value = parseFloat((bytes / Math.pow(k, i)).toFixed(dm))
+  return new Intl.NumberFormat(currentLocale(), { maximumFractionDigits: dm }).format(value) + ' ' + sizes[i]
 }
 
 export function generateRandomString(length: number): string {
@@ -78,7 +82,7 @@ export function catchInternal<Fn extends (...args: any[]) => any>(fn: Fn): (...a
       console.error('Internal error caught:', error)
 
       if (globalNotificationCallback) {
-        const errorMessage = 'An internal error occurred. Please try again or check the console for details. ' + (error instanceof Error ? String(error.message).slice(0, 50) : '')
+        const errorMessage = i18n.t('ui:errors.internal') + ' ' + (error instanceof Error ? String(error.message).slice(0, 50) : '')
         globalNotificationCallback({
           message: errorMessage,
           type: 'error',

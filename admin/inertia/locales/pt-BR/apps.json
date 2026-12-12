@@ -1,0 +1,18 @@
+{
+  "names": {
+    "informationLibrary": "Biblioteca de informações",
+    "qdrant": "Banco de dados vetorial Qdrant",
+    "aiAssistant": "Assistente de IA",
+    "dataTools": "Ferramentas de dados",
+    "notes": "Notas",
+    "educationPlatform": "Plataforma de ensino"
+  },
+  "descriptions": {
+    "kiwix": "Acesso offline à Wikipédia, referências médicas, guias práticos e enciclopédias",
+    "qdrant": "Banco de dados vetorial para armazenar e buscar embeddings",
+    "ollama": "Chat de IA local que roda inteiramente no seu hardware, sem precisar de internet",
+    "cyberchef": "Canivete suíço para codificação, criptografia e análise de dados",
+    "flatnotes": "App simples de anotações com armazenamento local",
+    "kolibri": "Plataforma de aprendizado interativa com videoaulas e exercícios"
+  }
+}

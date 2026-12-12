@@ -6,6 +6,7 @@ import { CheckServiceUpdatesJob } from '#jobs/check_service_updates_job'
 import { affectServiceValidator, checkLatestVersionValidator, installServiceValidator, subscribeToReleaseNotesValidator, updateServiceValidator } from '#validators/system';
 import { inject } from '@adonisjs/core'
 import type { HttpContext } from '@adonisjs/core/http'
+import { t } from '../utils/i18n.js'
 
 @inject()
 export default class SystemController {
@@ -43,7 +44,7 @@ export default class SystemController {
         const payload = await request.validateUsing(affectServiceValidator);
         const result = await this.dockerService.affectContainer(payload.service_name, payload.action);
         if (!result) {
-            response.internalServerError({ error: 'Failed to affect service' });
+            response.internalServerError({ error: t('system.affectFailed') });
             return;
         }
         response.send({ success: result.success, message: result.message });
@@ -58,7 +59,7 @@ export default class SystemController {
         const payload = await request.validateUsing(installServiceValidator);
         const result = await this.dockerService.forceReinstall(payload.service_name);
         if (!result) {
-            response.internalServerError({ error: 'Failed to force reinstall service' });
+            response.internalServerError({ error: t('system.forceReinstallFailed') });
             return;
         }
         response.send({ success: result.success, message: result.message });
@@ -68,7 +69,7 @@ export default class SystemController {
         if (!this.systemUpdateService.isSidecarAvailable()) {
             response.status(503).send({
                 success: false,
-                error: 'Update sidecar is not available. Ensure the updater container is running.',
+                error: t('system.sidecarUnavailable'),
             });
             return;
         }
@@ -94,7 +95,7 @@ export default class SystemController {
 
         if (!status) {
             response.status(500).send({
-                error: 'Failed to retrieve update status',
+                error: t('system.updateStatusFailed'),
             });
             return;
         }
@@ -115,7 +116,7 @@ export default class SystemController {
 
     async checkServiceUpdates({ response }: HttpContext) {
         await CheckServiceUpdatesJob.dispatch()
-        response.send({ success: true, message: 'Service update check dispatched' })
+        response.send({ success: true, message: t('system.serviceUpdateCheckDispatched') })
     }
 
     async getAvailableVersions({ params, response }: HttpContext) {
@@ -127,7 +128,9 @@ export default class SystemController {
             .first()
 
         if (!service) {
-            return response.status(404).send({ error: `Service ${serviceName} not found or not installed` })
+            return response
+                .status(404)
+                .send({ error: t('system.serviceNotFoundOrNotInstalled', { service: serviceName }) })
         }
 
         try {
@@ -139,7 +142,7 @@ export default class SystemController {
             )
             response.send({ versions: updates })
         } catch (error) {
-            response.status(500).send({ error: `Failed to fetch versions: ${error.message}` })
+            response.status(500).send({ error: t('system.fetchVersionsFailed', { error: error.message }) })
         }
     }
 

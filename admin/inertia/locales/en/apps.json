@@ -1,0 +1,18 @@
+{
+  "names": {
+    "informationLibrary": "Information Library",
+    "qdrant": "Qdrant Vector Database",
+    "aiAssistant": "AI Assistant",
+    "dataTools": "Data Tools",
+    "notes": "Notes",
+    "educationPlatform": "Education Platform"
+  },
+  "descriptions": {
+    "kiwix": "Offline access to Wikipedia, medical references, how-to guides, and encyclopedias",
+    "qdrant": "Vector database for storing and searching embeddings",
+    "ollama": "Local AI chat that runs entirely on your hardware - no internet required",
+    "cyberchef": "Swiss Army knife for data encoding, encryption, and analysis",
+    "flatnotes": "Simple note-taking app with local storage",
+    "kolibri": "Interactive learning platform with video courses and exercises"
+  }
+}

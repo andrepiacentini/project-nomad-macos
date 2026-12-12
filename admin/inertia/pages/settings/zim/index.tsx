@@ -10,8 +10,10 @@ import useServiceInstalledStatus from '~/hooks/useServiceInstalledStatus'
 import Alert from '~/components/Alert'
 import { ZimFileWithMetadata } from '../../../../types/zim'
 import { SERVICE_NAMES } from '../../../../constants/service_names'
+import { useTranslation } from 'react-i18next'
 
 export default function ZimPage() {
+  const { t } = useTranslation('content')
   const queryClient = useQueryClient()
   const { openModal, closeAllModals } = useModals()
   const { isInstalled } = useServiceInstalledStatus(SERVICE_NAMES.KIWIX)
@@ -28,19 +30,19 @@ export default function ZimPage() {
   async function confirmDeleteFile(file: ZimFileWithMetadata) {
     openModal(
       <StyledModal
-        title="Confirm Delete?"
+        title={t('manager.confirmDelete.title')}
         onConfirm={() => {
           deleteFileMutation.mutateAsync(file)
           closeAllModals()
         }}
         onCancel={closeAllModals}
         open={true}
-        confirmText="Delete"
-        cancelText="Cancel"
+        confirmText={t('actions.delete', { ns: 'common' })}
+        cancelText={t('actions.cancel', { ns: 'common' })}
         confirmVariant="danger"
       >
         <p className="text-gray-700">
-          Are you sure you want to delete {file.name}? This action cannot be undone.
+          {t('manager.confirmDelete.body', { name: file.name })}
         </p>
       </StyledModal>,
       'confirm-delete-file-modal'
@@ -56,20 +58,20 @@ export default function ZimPage() {
 
   return (
     <SettingsLayout>
-      <Head title="Content Manager | Project N.O.M.A.D." />
+      <Head title={t('manager.pageTitle')} />
       <div className="xl:pl-72 w-full">
         <main className="px-12 py-6">
           <div className="flex items-center justify-between">
             <div className="flex flex-col">
-              <h1 className="text-4xl font-semibold mb-2">Content Manager</h1>
+              <h1 className="text-4xl font-semibold mb-2">{t('manager.title')}</h1>
               <p className="text-gray-500">
-                Manage your stored content files.
+                {t('manager.subtitle')}
               </p>
             </div>
           </div>
           {!isInstalled && (
             <Alert
-              title="The Kiwix application is not installed. Please install it to view downloaded ZIM files"
+              title={t('manager.kiwixNotInstalled')}
               type="warning"
               variant='solid'
               className="!mt-6"
@@ -83,7 +85,7 @@ export default function ZimPage() {
             columns={[
               {
                 accessor: 'title',
-                title: 'Title',
+                title: t('manager.columns.title'),
                 render: (record) => (
                   <span className="font-medium">
                     {record.title || record.name}
@@ -92,7 +94,7 @@ export default function ZimPage() {
               },
               {
                 accessor: 'summary',
-                title: 'Summary',
+                title: t('manager.columns.summary'),
                 render: (record) => (
                   <span className="text-gray-600 text-sm line-clamp-2">
                     {record.summary || '—'}
@@ -101,7 +103,7 @@ export default function ZimPage() {
               },
               {
                 accessor: 'actions',
-                title: 'Actions',
+                title: t('manager.columns.actions'),
                 render: (record) => (
                   <div className="flex space-x-2">
                     <StyledButton
@@ -111,7 +113,7 @@ export default function ZimPage() {
                         confirmDeleteFile(record)
                       }}
                     >
-                      Delete
+                      {t('actions.delete', { ns: 'common' })}
                     </StyledButton>
                   </div>
                 ),

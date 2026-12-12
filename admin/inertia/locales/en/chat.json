@@ -1,0 +1,72 @@
+{
+  "openChat": "Open chat",
+  "close": "Close chat",
+  "newChat": "New Chat",
+  "header": {
+    "modelLabel": "Model:",
+    "loadingModels": "Loading models...",
+    "noModelsInstalled": "No models installed"
+  },
+  "sidebar": {
+    "noPreviousChats": "No previous chats",
+    "logoAlt": "Project N.O.M.A.D. logo",
+    "openInNewTab": "Open in New Tab",
+    "backToHome": "Back to Home",
+    "modelsAndSettings": "Models & Settings",
+    "knowledgeBase": "Knowledge Base",
+    "clearHistory": "Clear History"
+  },
+  "clearHistory": {
+    "title": "Clear All Chat History?",
+    "confirm": "Clear All",
+    "body": "Are you sure you want to delete all chat sessions? This action cannot be undone and all conversations will be permanently deleted."
+  },
+  "errors": {
+    "noResponse": "Sorry, I could not generate a response.",
+    "requestFailed": "Sorry, there was an error processing your request. Please try again."
+  },
+  "interface": {
+    "emptyTitle": "Start a conversation",
+    "emptyDescription": "Interact with your installed language models directly in the Command Center.",
+    "suggestions": "Suggestions:",
+    "thinking": "Thinking",
+    "suggestionsHint": "Need some inspiration? Enable chat suggestions in settings to get started with example prompts.",
+    "placeholder": "Type your message to {{name}}... (Shift+Enter for new line)",
+    "send": "Send message",
+    "rewriteModelMissing": "The {{model}} model is not installed. Consider <link>downloading it</link> for improved retrieval-augmented generation (RAG) performance.",
+    "downloadTitle": "Download {{model}}?",
+    "downloadBody": "This will dispatch a background download job for <model>{{model}}</model> and may take some time to complete. The model will be used to rewrite queries for improved RAG retrieval performance.",
+    "downloadQueued": "Model download queued",
+    "downloadFailed": "Failed to queue model download"
+  },
+  "message": {
+    "reasoning": "Reasoning",
+    "thoughtFor": "Thought for {{seconds}}s"
+  },
+  "knowledgeBase": {
+    "title": "Knowledge Base",
+    "close": "Close",
+    "upload": "Upload",
+    "uploadSuccess": "Document uploaded and queued for processing",
+    "uploadFailed": "Failed to upload document",
+    "deleteSuccess": "File removed from knowledge base.",
+    "deleteFailed": "Failed to delete file.",
+    "syncSuccess": "Storage synced successfully. If new files were found, they have been queued for processing.",
+    "syncFailed": "Failed to sync storage",
+    "syncConfirmTitle": "Confirm Sync?",
+    "syncConfirm": "Confirm Sync",
+    "syncConfirmBody": "This will scan the NOMAD's storage directories for any new files and queue them for processing. This is useful if you've manually added files to the storage or want to ensure everything is up to date. This may cause a temporary increase in resource usage if new files are found and being processed. Are you sure you want to proceed?",
+    "whyTitle": "Why upload documents to your Knowledge Base?",
+    "integrationTitle": "{{name}} Knowledge Base Integration",
+    "integrationBody": "When you upload documents to your Knowledge Base, NOMAD processes and embeds the content, making it directly accessible to {{name}}. This allows {{name}} to reference your specific documents during conversations, providing more accurate and personalized responses based on your uploaded data.",
+    "ocrTitle": "Enhanced Document Processing with OCR",
+    "ocrBody": "NOMAD includes built-in Optical Character Recognition (OCR) capabilities, allowing it to extract text from image-based documents such as scanned PDFs or photos. This means that even if your documents are not in a standard text format, NOMAD can still process and embed their content for AI access.",
+    "libraryTitle": "Information Library Integration",
+    "libraryBody": "NOMAD will automatically discover and extract any content you save to your Information Library (if installed), making it instantly available to {{name}} without any extra steps.",
+    "storedFiles": "Stored Knowledge Base Files",
+    "syncStorage": "Sync Storage",
+    "fileName": "File Name",
+    "removeConfirm": "Remove from knowledge base?",
+    "deleting": "Deleting…"
+  }
+}

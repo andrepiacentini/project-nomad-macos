@@ -1,4 +1,5 @@
-import { forwardRef, useImperativeHandle, useState } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import Uppy from '@uppy/core'
 import '@uppy/core/css/style.min.css'
 import '@uppy/dashboard/css/style.min.css'
@@ -36,9 +37,62 @@ const FileUploader = forwardRef<FileUploaderRef, FileUploaderProps>((props, ref)
     className,
   } = props
 
+  const { t, i18n } = useTranslation('ui')
+
+  // Uppy uses its own %{name} placeholders, which pass through i18next untouched
+  const coreLocale = useMemo(
+    () => ({
+      strings: {
+        youCanOnlyUploadX: {
+          0: t('fileUploader.youCanOnlyUploadXOne'),
+          1: t('fileUploader.youCanOnlyUploadXOther'),
+        },
+        youHaveToAtLeastSelectX: {
+          0: t('fileUploader.youHaveToAtLeastSelectXOne'),
+          1: t('fileUploader.youHaveToAtLeastSelectXOther'),
+        },
+        exceedsSize: t('fileUploader.exceedsSize'),
+        youCanOnlyUploadFileTypes: t('fileUploader.youCanOnlyUploadFileTypes'),
+        noMoreFilesAllowed: t('fileUploader.noMoreFilesAllowed'),
+        noDuplicates: t('fileUploader.noDuplicates'),
+      },
+      pluralize: (n: number) => (n === 1 ? 0 : 1),
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [t, i18n.language]
+  )
+
+  const dashboardLocale = useMemo(
+    () => ({
+      strings: {
+        dashboardTitle: t('fileUploader.dashboardTitle'),
+        dropPasteFiles: t('fileUploader.dropPasteFiles'),
+        browseFiles: t('fileUploader.browseFiles'),
+        dropHint: t('fileUploader.dropHint'),
+        myDevice: t('fileUploader.myDevice'),
+        addMore: t('fileUploader.addMore'),
+        addMoreFiles: t('fileUploader.addMoreFiles'),
+        addingMoreFiles: t('fileUploader.addingMoreFiles'),
+        removeFile: t('fileUploader.removeFile'),
+        back: t('fileUploader.back'),
+        cancel: t('fileUploader.cancel'),
+        done: t('fileUploader.done'),
+        save: t('fileUploader.save'),
+        xFilesSelected: {
+          0: t('fileUploader.xFilesSelectedOne'),
+          1: t('fileUploader.xFilesSelectedOther'),
+        },
+      },
+      pluralize: (n: number) => (n === 1 ? 0 : 1),
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [t, i18n.language]
+  )
+
   const [uppy] = useState(() => {
     const uppy = new Uppy({
       debug: true,
+      locale: coreLocale,
       restrictions: {
         maxFileSize: maxFileSize,
         minNumberOfFiles: minFiles,
@@ -48,6 +102,11 @@ const FileUploader = forwardRef<FileUploaderRef, FileUploaderProps>((props, ref)
     })
     return uppy
   })
+
+  // Follow interface language changes
+  useEffect(() => {
+    uppy.setOptions({ locale: coreLocale })
+  }, [uppy, coreLocale])
 
   useImperativeHandle(ref, () => ({
     clear: () => {
@@ -88,6 +147,7 @@ const FileUploader = forwardRef<FileUploaderRef, FileUploaderProps>((props, ref)
       height={'250px'}
       hideUploadButton
       disabled={disabled}
+      locale={dashboardLocale}
       className={classNames(className)}
     />
   )

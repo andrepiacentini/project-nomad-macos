@@ -1,0 +1,104 @@
+{
+  "explorer": {
+    "pageTitle": "Content Explorer | Project N.O.M.A.D.",
+    "title": "Content Explorer",
+    "subtitle": "Browse and download content for offline reading!",
+    "noInternet": "No internet connection. You may not be able to download files.",
+    "kiwixNotInstalled": "The Kiwix application is not installed. Please install it to view downloaded content files.",
+    "curatedContent": "Curated Content",
+    "forceRefresh": "Force Refresh Collections",
+    "additionalContent": "Additional Content",
+    "additionalContentSubtitle": "Curated collections for offline reference",
+    "noCuratedCategories": "No curated content categories available.",
+    "browseLibrary": "Browse the Kiwix Library",
+    "searchPlaceholder": "Search available ZIM files...",
+    "languageLabel": "Content language",
+    "allLanguages": "All languages",
+    "categoryLabel": "Content category",
+    "allCategories": "All categories",
+    "onlyLanguage": "Only {{language}}",
+    "hideMultilingual": "(hide multilingual collections)",
+    "loadingCatalog": "Loading catalog…",
+    "showing": "Showing <strong>{{shown}}</strong> of <strong>{{total}}</strong>",
+    "showingWithMore": "Showing <strong>{{shown}}</strong> of <strong>{{total}}</strong> — scroll the list or use \"Load more\" below",
+    "noResults": "No content matches these filters",
+    "multilingual": "Multilingual · {{count}}",
+    "loadingMore_one": "Loading {{count}} more item…",
+    "loadingMore_other": "Loading {{count}} more items…",
+    "loadedMore_one": "Loaded {{count}} more item",
+    "loadedMore_other": "Loaded {{count}} more items",
+    "loadMore": "Load more ({{count}})",
+    "endOfList": "End of list",
+    "columns": {
+      "title": "Title",
+      "author": "Author",
+      "summary": "Summary",
+      "updated": "Updated",
+      "size": "Size",
+      "actions": "Actions"
+    },
+    "categories": {
+      "ted": "TED talks",
+      "phet": "PhET simulations",
+      "mooc": "Online courses",
+      "other": "Other"
+    },
+    "flavours": {
+      "mini": {
+        "label": "Compact",
+        "hint": "Only the introduction of each article, no images"
+      },
+      "nopic": {
+        "label": "No images",
+        "hint": "Full articles without images"
+      },
+      "maxi": {
+        "label": "Full",
+        "hint": "Full articles with images"
+      }
+    },
+    "confirmDownload": {
+      "title": "Confirm Download?",
+      "body": "Are you sure you want to download <strong>{{title}}</strong>? It may take some time for it to be available depending on the file size and your internet connection. The Kiwix application will be restarted after the download is complete."
+    },
+    "notifications": {
+      "tierDownloadStarted": "Started downloading \"{{category}} - {{tier}}\"",
+      "tierDownloadError": "An error occurred while starting downloads.",
+      "wikipediaRemoved": "Wikipedia removed successfully",
+      "wikipediaDownloadStarted": "Wikipedia download started",
+      "wikipediaChangeFailed": "Failed to change Wikipedia selection",
+      "wikipediaChangeError": "An error occurred while changing Wikipedia selection",
+      "collectionsRefreshed": "Successfully refreshed content collections."
+    }
+  },
+  "manager": {
+    "pageTitle": "Content Manager | Project N.O.M.A.D.",
+    "title": "Content Manager",
+    "subtitle": "Manage your stored content files.",
+    "kiwixNotInstalled": "The Kiwix application is not installed. Please install it to view downloaded ZIM files",
+    "columns": {
+      "title": "Title",
+      "summary": "Summary",
+      "actions": "Actions"
+    },
+    "confirmDelete": {
+      "title": "Confirm Delete?",
+      "body": "Are you sure you want to delete {{name}}? This action cannot be undone."
+    }
+  },
+  "activeDownloads": {
+    "title": "Active Downloads",
+    "empty": "No active downloads"
+  },
+  "embedJobs": {
+    "title": "Processing Queue",
+    "empty": "No files are currently being processed"
+  },
+  "modelDownloads": {
+    "title": "Active Model Downloads",
+    "empty": "No active model downloads"
+  },
+  "docs": {
+    "title": "Documentation"
+  }
+}

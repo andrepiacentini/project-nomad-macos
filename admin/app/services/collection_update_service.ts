@@ -11,6 +11,7 @@ import type {
   ContentUpdateCheckResult,
 } from '../../types/collections.js'
 import { NOMAD_API_DEFAULT_BASE_URL } from '../../constants/misc.js'
+import { t } from '../utils/i18n.js'
 
 const MAP_STORAGE_PATH = '/storage/maps'
 
@@ -24,7 +25,7 @@ export class CollectionUpdateService {
       return {
         updates: [],
         checked_at: new Date().toISOString(),
-        error: 'Nomad API is not configured. Set the NOMAD_API_URL environment variable.',
+        error: t('collections.apiNotConfigured'),
       }
     }
 
@@ -65,16 +66,16 @@ export class CollectionUpdateService {
         return {
           updates: [],
           checked_at: new Date().toISOString(),
-          error: `Nomad API returned status ${error.response.status}`,
+          error: t('collections.apiReturnedStatus', { status: error.response.status }),
         }
       }
       const message =
-        error instanceof Error ? error.message : 'Unknown error contacting Nomad API'
+        error instanceof Error ? error.message : t('collections.apiUnknownError')
       logger.error(`[CollectionUpdateService] Failed to check for updates: ${message}`)
       return {
         updates: [],
         checked_at: new Date().toISOString(),
-        error: `Failed to contact Nomad API: ${message}`,
+        error: t('collections.apiContactFailed', { error: message }),
       }
     }
   }
@@ -89,7 +90,7 @@ export class CollectionUpdateService {
       if (state === 'active' || state === 'waiting' || state === 'delayed') {
         return {
           success: false,
-          error: `A download is already in progress for ${update.resource_id}`,
+          error: t('collections.downloadInProgress', { resource: update.resource_id }),
         }
       }
     }
@@ -113,7 +114,7 @@ export class CollectionUpdateService {
     })
 
     if (!result || !result.job) {
-      return { success: false, error: 'Failed to dispatch download job' }
+      return { success: false, error: t('collections.dispatchFailed') }
     }
 
     logger.info(

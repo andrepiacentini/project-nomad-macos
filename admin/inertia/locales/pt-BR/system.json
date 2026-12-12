@@ -1,0 +1,84 @@
+{
+  "pageTitle": "Informações do sistema",
+  "heading": "Informações do sistema",
+  "subtitle": "Monitoramento e diagnóstico em tempo real • Última atualização: {{time}} • Dados atualizados a cada 30 segundos",
+  "notAvailable": "N/D",
+  "unknown": "Desconhecido",
+  "enabled": "Ativada",
+  "disabled": "Desativada",
+  "highMemory": {
+    "title": "Uso de memória muito alto detectado",
+    "message": "O uso de memória do sistema passou de 90%. O desempenho pode piorar."
+  },
+  "sections": {
+    "resourceUsage": "Uso de recursos",
+    "systemDetails": "Detalhes do sistema",
+    "memoryAllocation": "Alocação de memória",
+    "storageDevices": "Dispositivos de armazenamento",
+    "systemStatus": "Status do sistema"
+  },
+  "gauges": {
+    "cpuUsage": "Uso de CPU",
+    "memoryUsage": "Uso de memória",
+    "swapUsage": "Uso de swap",
+    "cores_one": "{{count}} núcleo",
+    "cores_other": "{{count}} núcleos"
+  },
+  "os": {
+    "title": "Sistema operacional",
+    "distribution": "Distribuição",
+    "kernelVersion": "Versão do kernel",
+    "architecture": "Arquitetura",
+    "hostname": "Nome do host",
+    "platform": "Plataforma"
+  },
+  "cpu": {
+    "title": "Processador",
+    "manufacturer": "Fabricante",
+    "brand": "Marca",
+    "cores": "Núcleos",
+    "physicalCores": "Núcleos físicos",
+    "virtualization": "Virtualização"
+  },
+  "graphics": {
+    "title": "Gráficos",
+    "model": "Modelo",
+    "vendor": "Fornecedor",
+    "vram": "VRAM",
+    "gpuModel": "Modelo da GPU {{index}}",
+    "gpuVendor": "Fornecedor da GPU {{index}}",
+    "gpuVram": "VRAM da GPU {{index}}"
+  },
+  "gpuBanner": {
+    "title": "GPU inacessível para o Assistente de IA",
+    "message": "Seu sistema tem uma GPU NVIDIA, mas o Assistente de IA não consegue acessá-la. A IA está rodando só na CPU, o que é bem mais lento.",
+    "fixButton": "Corrigir: reinstalar o Assistente de IA"
+  },
+  "reinstallModal": {
+    "title": "Reinstalar o Assistente de IA?",
+    "body": "Isso vai recriar o contêiner do Assistente de IA com suporte a GPU ativado. Os modelos baixados serão mantidos. O serviço ficará indisponível por alguns instantes durante a reinstalação.",
+    "confirm": "Reinstalar",
+    "success": "O Assistente de IA está sendo reinstalado com suporte a GPU. Esta página será recarregada em instantes.",
+    "failed": "Falha ao reinstalar: {{error}}",
+    "forceReinstallFailed": "Falha na reinstalação forçada"
+  },
+  "memory": {
+    "totalRam": "RAM total",
+    "usedRam": "RAM em uso",
+    "availableRam": "RAM disponível",
+    "utilized": "{{percent}}% em uso"
+  },
+  "storage": {
+    "external": "Externo",
+    "nomadStorage": "Armazenamento do NOMAD",
+    "noDevices": "Nenhum dispositivo de armazenamento detectado",
+    "statusNormal": "Normal",
+    "statusWarning": "Atenção - uso alto",
+    "statusCritical": "Crítico - disco quase cheio"
+  },
+  "status": {
+    "uptime": "Tempo ligado",
+    "cpuCores": "Núcleos de CPU",
+    "storageDevices": "Dispositivos de armazenamento"
+  }
+}

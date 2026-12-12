@@ -9,6 +9,7 @@ import {
 import { listRemoteZimCategoriesValidator, listRemoteZimValidator } from '#validators/zim'
 import { inject } from '@adonisjs/core'
 import type { HttpContext } from '@adonisjs/core/http'
+import { t } from '../utils/i18n.js'
 
 @inject()
 export default class ZimController {
@@ -39,7 +40,7 @@ export default class ZimController {
     const { filename, jobId } = await this.zimService.downloadRemote(payload.url)
 
     return {
-      message: 'Download started successfully',
+      message: t('zim.downloadStarted'),
       filename,
       jobId,
       url: payload.url,
@@ -58,7 +59,7 @@ export default class ZimController {
     )
 
     return {
-      message: 'Download started successfully',
+      message: t('zim.downloadStarted'),
       categorySlug: payload.categorySlug,
       tierSlug: payload.tierSlug,
       resources,
@@ -73,14 +74,14 @@ export default class ZimController {
     } catch (error) {
       if (error.message === 'not_found') {
         return response.status(404).send({
-          message: `ZIM file with key ${payload.params.filename} not found`,
+          message: t('zim.fileNotFound', { filename: payload.params.filename }),
         })
       }
       throw error // Re-throw any other errors and let the global error handler catch
     }
 
     return {
-      message: 'ZIM file deleted successfully',
+      message: t('zim.fileDeleted'),
     }
   }
 

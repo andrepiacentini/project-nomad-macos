@@ -1,0 +1,84 @@
+{
+  "pageTitle": "System Information",
+  "heading": "System Information",
+  "subtitle": "Real-time monitoring and diagnostics • Last updated: {{time}} • Refreshing data every 30 seconds",
+  "notAvailable": "N/A",
+  "unknown": "Unknown",
+  "enabled": "Enabled",
+  "disabled": "Disabled",
+  "highMemory": {
+    "title": "Very High Memory Usage Detected",
+    "message": "System memory usage exceeds 90%. Performance degradation may occur."
+  },
+  "sections": {
+    "resourceUsage": "Resource Usage",
+    "systemDetails": "System Details",
+    "memoryAllocation": "Memory Allocation",
+    "storageDevices": "Storage Devices",
+    "systemStatus": "System Status"
+  },
+  "gauges": {
+    "cpuUsage": "CPU Usage",
+    "memoryUsage": "Memory Usage",
+    "swapUsage": "Swap Usage",
+    "cores_one": "{{count}} core",
+    "cores_other": "{{count}} cores"
+  },
+  "os": {
+    "title": "Operating System",
+    "distribution": "Distribution",
+    "kernelVersion": "Kernel Version",
+    "architecture": "Architecture",
+    "hostname": "Hostname",
+    "platform": "Platform"
+  },
+  "cpu": {
+    "title": "Processor",
+    "manufacturer": "Manufacturer",
+    "brand": "Brand",
+    "cores": "Cores",
+    "physicalCores": "Physical Cores",
+    "virtualization": "Virtualization"
+  },
+  "graphics": {
+    "title": "Graphics",
+    "model": "Model",
+    "vendor": "Vendor",
+    "vram": "VRAM",
+    "gpuModel": "GPU {{index}} Model",
+    "gpuVendor": "GPU {{index}} Vendor",
+    "gpuVram": "GPU {{index}} VRAM"
+  },
+  "gpuBanner": {
+    "title": "GPU Not Accessible to AI Assistant",
+    "message": "Your system has an NVIDIA GPU, but the AI Assistant can't access it. AI is running on CPU only, which is significantly slower.",
+    "fixButton": "Fix: Reinstall AI Assistant"
+  },
+  "reinstallModal": {
+    "title": "Reinstall AI Assistant?",
+    "body": "This will recreate the AI Assistant container with GPU support enabled. Your downloaded models will be preserved. The service will be briefly unavailable during reinstall.",
+    "confirm": "Reinstall",
+    "success": "AI Assistant is being reinstalled with GPU support. This page will reload shortly.",
+    "failed": "Failed to reinstall: {{error}}",
+    "forceReinstallFailed": "Force reinstall failed"
+  },
+  "memory": {
+    "totalRam": "Total RAM",
+    "usedRam": "Used RAM",
+    "availableRam": "Available RAM",
+    "utilized": "{{percent}}% Utilized"
+  },
+  "storage": {
+    "external": "External",
+    "nomadStorage": "NOMAD storage",
+    "noDevices": "No storage devices detected",
+    "statusNormal": "Normal",
+    "statusWarning": "Warning - Usage High",
+    "statusCritical": "Critical - Disk Almost Full"
+  },
+  "status": {
+    "uptime": "System Uptime",
+    "cpuCores": "CPU Cores",
+    "storageDevices": "Storage Devices"
+  }
+}

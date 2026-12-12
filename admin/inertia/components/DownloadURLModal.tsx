@@ -2,6 +2,7 @@ import { useState } from 'react'
 import StyledModal, { StyledModalProps } from './StyledModal'
 import Input from './inputs/Input'
 import api from '~/lib/api'
+import { useTranslation } from 'react-i18next'
 
 export type DownloadURLModalProps = Omit<
   StyledModalProps,
@@ -16,6 +17,7 @@ const DownloadURLModal: React.FC<DownloadURLModalProps> = ({
   onPreflightSuccess,
   ...modalProps
 }) => {
+  const { t } = useTranslation('maps')
   const [url, setUrl] = useState<string>('')
   const [messages, setMessages] = useState<string[]>([])
   const [loading, setLoading] = useState<boolean>(false)
@@ -23,10 +25,10 @@ const DownloadURLModal: React.FC<DownloadURLModalProps> = ({
   async function runPreflightCheck(downloadUrl: string) {
     try {
       setLoading(true)
-      setMessages([`Running preflight check for URL: ${downloadUrl}`])
+      setMessages([t('downloadUrlModal.running', { url: downloadUrl })])
       const res = await api.downloadRemoteMapRegionPreflight(downloadUrl)
       if (!res) {
-        throw new Error('An unknown error occurred during the preflight check.')
+        throw new Error(t('downloadUrlModal.unknownError'))
       }
 
       if ('message' in res) {
@@ -35,7 +37,10 @@ const DownloadURLModal: React.FC<DownloadURLModalProps> = ({
 
       setMessages((prev) => [
         ...prev,
-        `Preflight check passed. Filename: ${res.filename}, Size: ${(res.size / (1024 * 1024)).toFixed(2)} MB`,
+        t('downloadUrlModal.passed', {
+          filename: res.filename,
+          size: (res.size / (1024 * 1024)).toFixed(2),
+        }),
       ])
 
       if (onPreflightSuccess) {
@@ -43,7 +48,7 @@ const DownloadURLModal: React.FC<DownloadURLModalProps> = ({
       }
     } catch (error) {
       console.error('Preflight check failed:', error)
-      setMessages((prev) => [...prev, `Preflight check failed: ${error.message}`])
+      setMessages((prev) => [...prev, t('downloadUrlModal.failed', { error: error.message })])
     } finally {
       setLoading(false)
     }
@@ -54,9 +59,9 @@ const DownloadURLModal: React.FC<DownloadURLModalProps> = ({
       {...modalProps}
       onConfirm={() => runPreflightCheck(url)}
       open={true}
-      confirmText="Download"
+      confirmText={t('actions.download', { ns: 'common' })}
       confirmIcon="IconDownload"
-      cancelText="Cancel"
+      cancelText={t('actions.cancel', { ns: 'common' })}
       confirmVariant="primary"
       confirmLoading={loading}
       cancelLoading={loading}
@@ -64,14 +69,12 @@ const DownloadURLModal: React.FC<DownloadURLModalProps> = ({
     >
       <div className="flex flex-col pb-4">
         <p className="text-gray-700 mb-8">
-          Enter the URL of the map region file you wish to download. The URL must be publicly
-          reachable and end with .pmtiles. A preflight check will be run to verify the file's
-          availability, type, and approximate size.
+          {t('downloadUrlModal.description')}
         </p>
         <Input
           name="download-url"
           label=""
-          placeholder={suggestedURL || 'Enter download URL...'}
+          placeholder={suggestedURL || t('downloadUrlModal.placeholder')}
           className="mb-4"
           value={url}
           onChange={(e) => setUrl(e.target.value)}

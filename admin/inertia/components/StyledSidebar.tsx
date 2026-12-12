@@ -5,6 +5,8 @@ import { IconArrowLeft } from '@tabler/icons-react'
 import { usePage } from '@inertiajs/react'
 import { UsePageProps } from '../../types/system'
 import { IconMenu2, IconX } from '@tabler/icons-react'
+import { useTranslation } from 'react-i18next'
+import LanguageSelector from '~/components/LanguageSelector'
 
 type SidebarItem = {
   name: string
@@ -22,6 +24,7 @@ interface StyledSidebarProps {
 const StyledSidebar: React.FC<StyledSidebarProps> = ({ title, items }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const { appVersion } = usePage().props as unknown as UsePageProps
+  const { t } = useTranslation()
 
   const currentPath = useMemo(() => {
     if (typeof window === 'undefined') return ''
@@ -68,15 +71,16 @@ const StyledSidebar: React.FC<StyledSidebarProps> = ({ title, items }) => {
                     className="flex flex-row items-center gap-x-3 text-desert-green text-sm font-semibold"
                   >
                     <IconArrowLeft aria-hidden="true" className="size-6 shrink-0" />
-                    Back to Home
+                    {t('backToHome')}
                   </a>
                 </li>
               </ul>
             </li>
           </ul>
         </nav>
-        <div className="mb-4 text-center text-sm text-gray-600">
-          <p>Project N.O.M.A.D. Command Center v{appVersion}</p>
+        <div className="mb-4 flex flex-col items-center gap-2 text-center text-sm text-gray-600">
+          <LanguageSelector />
+          <p>{t('commandCenterVersion', { version: appVersion })}</p>
         </div>
       </div>
     )
@@ -90,6 +94,7 @@ const StyledSidebar: React.FC<StyledSidebarProps> = ({ title, items }) => {
         onClick={() => setSidebarOpen(true)}
       >
         <IconMenu2 aria-hidden="true" className="size-8" />
+        <span className="sr-only">{t('nav.openSidebar')}</span>
       </button>
       {/* Mobile sidebar */}
       <Dialog open={sidebarOpen} onClose={setSidebarOpen} className="relative z-50 xl:hidden">
@@ -110,7 +115,7 @@ const StyledSidebar: React.FC<StyledSidebarProps> = ({ title, items }) => {
                   onClick={() => setSidebarOpen(false)}
                   className="-m-2.5 p-2.5"
                 >
-                  <span className="sr-only">Close sidebar</span>
+                  <span className="sr-only">{t('nav.closeSidebar')}</span>
                   <IconX aria-hidden="true" className="size-6 text-white" />
                 </button>
               </div>

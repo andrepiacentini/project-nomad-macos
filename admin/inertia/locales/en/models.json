@@ -1,0 +1,49 @@
+{
+  "pageTitle": "{{name}} Settings | Project N.O.M.A.D.",
+  "intro": "Easily manage the {{name}}'s settings and installed models. We recommend starting with smaller models first to see how they perform on your system before moving on to larger ones.",
+  "notInstalled": "{{name}}'s dependencies are not installed. Please install them to manage AI models.",
+  "gpu": {
+    "title": "GPU Not Accessible",
+    "message": "Your system has an NVIDIA GPU, but {{name}} can't access it. AI is running on CPU only, which is significantly slower.",
+    "fixButton": "Fix: Reinstall {{name}}",
+    "reinstallTitle": "Reinstall AI Assistant?",
+    "reinstallBody": "This will recreate the {{name}} container with GPU support enabled. Your downloaded models will be preserved. The service will be briefly unavailable during reinstall.",
+    "reinstalling": "{{name}} is being reinstalled with GPU support. This page will reload shortly.",
+    "reinstallFailed": "Failed to reinstall: {{error}}",
+    "forceReinstallFailed": "Force reinstall failed"
+  },
+  "settings": {
+    "title": "Settings",
+    "chatSuggestions": "Chat Suggestions",
+    "chatSuggestionsDescription": "Display AI-generated conversation starters in the chat interface",
+    "assistantName": "Assistant Name",
+    "assistantNameHelp": "Give your AI assistant a custom name that will be used in the chat interface and other areas of the application.",
+    "updated": "Setting updated successfully.",
+    "updateFailed": "There was an error updating the setting. Please try again."
+  },
+  "list": {
+    "title": "Models",
+    "searchPlaceholder": "Search language models..",
+    "refresh": "Refresh Models",
+    "refreshed": "Model list refreshed from remote.",
+    "name": "Name",
+    "estimatedPulls": "Estimated Pulls",
+    "lastUpdated": "Last Updated",
+    "tag": "Tag",
+    "inputType": "Input Type",
+    "contextSize": "Context Size",
+    "modelSize": "Model Size",
+    "action": "Action",
+    "notAvailable": "N/A"
+  },
+  "install": {
+    "started": "Model download initiated for {{model}}. It may take some time to complete.",
+    "failed": "There was an error installing the model: {{model}}. Please try again."
+  },
+  "delete": {
+    "title": "Delete Model?",
+    "body": "Are you sure you want to delete this model? You will need to download it again if you want to use it in the future.",
+    "success": "Model deleted: {{model}}.",
+    "failed": "There was an error deleting the model: {{model}}. Please try again."
+  }
+}

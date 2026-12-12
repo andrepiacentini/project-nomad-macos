@@ -7,18 +7,20 @@ import useServiceInstallationActivity from '~/hooks/useServiceInstallationActivi
 import InstallActivityFeed from '~/components/InstallActivityFeed'
 import ActiveDownloads from '~/components/ActiveDownloads'
 import StyledSectionHeader from '~/components/StyledSectionHeader'
+import { useTranslation } from 'react-i18next'
 
 export default function EasySetupWizardComplete() {
   const { isOnline } = useInternetStatus()
   const installActivity = useServiceInstallationActivity()
+  const { t } = useTranslation('easySetup')
 
   return (
     <AppLayout>
-      <Head title="Easy Setup Wizard Complete" />
+      <Head title={t('complete.pageTitle')} />
       {!isOnline && (
         <Alert
-          title="No Internet Connection"
-          message="It looks like you're not connected to the internet. Installing apps and downloading content will require an internet connection."
+          title={t('noInternet.title')}
+          message={t('noInternet.completeMessage')}
           type="warning"
           variant="solid"
           className="mb-8"
@@ -26,15 +28,15 @@ export default function EasySetupWizardComplete() {
       )}
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="bg-white rounded-md shadow-md p-6">
-          <StyledSectionHeader title="App Installation Activity" className=" mb-4" />
+          <StyledSectionHeader title={t('complete.installActivity')} className=" mb-4" />
           <InstallActivityFeed
             activity={installActivity}
             className="!shadow-none border-desert-stone-light border"
           />
           <ActiveDownloads withHeader />
           <Alert
-            title="Running in the Background"
-            message='Feel free to leave this page at any time - your app installs and downloads will continue in the background! Please note, the Information Library (if installed) may be unavailable until all initial downloads complete.'
+            title={t('complete.backgroundTitle')}
+            message={t('complete.backgroundMessage')}
             type="info"
             variant="solid"
             className='mt-12'
@@ -42,7 +44,7 @@ export default function EasySetupWizardComplete() {
           <div className="flex justify-center mt-8 pt-4 border-t border-desert-stone-light">
             <div className="flex space-x-4">
               <StyledButton onClick={() => router.visit('/home')} icon="IconHome">
-                Go to Home
+                {t('complete.goHome')}
               </StyledButton>
             </div>
           </div>

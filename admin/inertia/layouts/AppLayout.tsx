@@ -7,10 +7,12 @@ import { SERVICE_NAMES } from '../../constants/service_names'
 import { Link } from '@inertiajs/react'
 import { IconArrowLeft } from '@tabler/icons-react'
 import classNames from 'classnames'
+import { useTranslation } from 'react-i18next'
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [isChatOpen, setIsChatOpen] = useState(false)
   const aiAssistantInstalled = useServiceInstalledStatus(SERVICE_NAMES.OLLAMA)
+  const { t } = useTranslation(['common', 'home'])
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -18,15 +20,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         window.location.pathname !== '/home' && (
           <Link href="/home" className="absolute top-60 md:top-48 left-4 flex items-center">
             <IconArrowLeft className="mr-2" size={24} />
-            <p className="text-lg text-gray-600">Back to Home</p>
+            <p className="text-lg text-gray-600">{t('backToHome')}</p>
           </Link>
         )}
       <div
         className="p-2 flex gap-2 flex-col items-center justify-center cursor-pointer"
         onClick={() => (window.location.href = '/home')}
       >
-        <img src="/project_nomad_logo.png" alt="Project Nomad Logo" className="h-40 w-40" />
-        <h1 className="text-5xl font-bold text-desert-green">Command Center</h1>
+        <img src="/project_nomad_logo.png" alt={t('home:logoAlt')} className="h-40 w-40" />
+        <h1 className="text-5xl font-bold text-desert-green">{t('commandCenter')}</h1>
       </div>
       <hr className={
         classNames(

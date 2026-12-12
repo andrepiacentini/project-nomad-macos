@@ -1,0 +1,51 @@
+{
+  "table": {
+    "noData": "No records found",
+    "expandRow": "Expand row",
+    "collapseRow": "Collapse row"
+  },
+  "alert": {
+    "dismiss": "Dismiss alert"
+  },
+  "tooltip": {
+    "moreInfo": "More information"
+  },
+  "progress": {
+    "complete": "Download complete",
+    "speed": "Est. Speed: {{speed}}"
+  },
+  "logo": {
+    "alt": "Project N.O.M.A.D. logo"
+  },
+  "errors": {
+    "internal": "An internal error occurred. Please try again or check the console for details."
+  },
+  "units": {
+    "bytes": "Bytes"
+  },
+  "fileUploader": {
+    "dashboardTitle": "File upload area",
+    "dropPasteFiles": "Drop files here or %{browseFiles}",
+    "browseFiles": "browse files",
+    "dropHint": "Drop your files here",
+    "myDevice": "My Device",
+    "addMore": "Add more",
+    "addMoreFiles": "Add more files",
+    "addingMoreFiles": "Adding more files",
+    "removeFile": "Remove file",
+    "back": "Back",
+    "cancel": "Cancel",
+    "done": "Done",
+    "save": "Save",
+    "xFilesSelectedOne": "%{smart_count} file selected",
+    "xFilesSelectedOther": "%{smart_count} files selected",
+    "youCanOnlyUploadXOne": "You can only upload %{smart_count} file",
+    "youCanOnlyUploadXOther": "You can only upload %{smart_count} files",
+    "youHaveToAtLeastSelectXOne": "You have to select at least %{smart_count} file",
+    "youHaveToAtLeastSelectXOther": "You have to select at least %{smart_count} files",
+    "exceedsSize": "%{file} exceeds maximum allowed size of %{size}",
+    "youCanOnlyUploadFileTypes": "You can only upload: %{types}",
+    "noMoreFilesAllowed": "Cannot add more files",
+    "noDuplicates": "Cannot add the duplicate file '%{fileName}', it already exists"
+  }
+}

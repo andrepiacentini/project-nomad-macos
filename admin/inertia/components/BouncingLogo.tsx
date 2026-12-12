@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 
 // Fading Image Component
-const FadingImage = ({  alt = "Fading image", className = "" }) => {
+const FadingImage = ({ alt, className = '' }: { alt?: string; className?: string }) => {
+  const { t } = useTranslation('ui');
   const [isVisible, setIsVisible] = useState(true);
   const [shouldShow, setShouldShow] = useState(true);
 
@@ -32,7 +34,7 @@ const FadingImage = ({  alt = "Fading image", className = "" }) => {
     }`}>
       <img
         src={`/project_nomad_logo.png`}
-        alt={alt}
+        alt={alt ?? t('logo.alt')}
         className={`w-64 h-64 ${className}`}
       />
     </div>

@@ -13,6 +13,7 @@ import Fuse, { IFuseOptions } from 'fuse.js'
 import { BROADCAST_CHANNELS } from '../../constants/broadcast.js'
 import env from '#start/env'
 import { NOMAD_API_DEFAULT_BASE_URL } from '../../constants/misc.js'
+import { t } from '../utils/i18n.js'
 
 const NOMAD_MODELS_API_PATH = '/api/v1/ollama/models'
 const MODELS_CACHE_FILE = path.join(process.cwd(), 'storage', 'ollama-models-cache.json')
@@ -62,7 +63,7 @@ export class OllamaService {
       const installedModels = await this.getModels()
       if (installedModels && installedModels.some((m) => m.name === model)) {
         logger.info(`[OllamaService] Model "${model}" is already installed.`)
-        return { success: true, message: 'Model is already installed.' }
+        return { success: true, message: t('ollama.modelAlreadyInstalled') }
       }
 
       // Returns AbortableAsyncIterator<ProgressResponse>
@@ -84,13 +85,13 @@ export class OllamaService {
       }
 
       logger.info(`[OllamaService] Model "${model}" downloaded successfully.`)
-      return { success: true, message: 'Model downloaded successfully.' }
+      return { success: true, message: t('ollama.modelDownloaded') }
     } catch (error) {
       logger.error(
         `[OllamaService] Failed to download model "${model}": ${error instanceof Error ? error.message : error
         }`
       )
-      return { success: false, message: 'Failed to download model.' }
+      return { success: false, message: t('ollama.modelDownloadFailed') }
     }
   }
 
@@ -104,8 +105,7 @@ export class OllamaService {
 
       return {
         success: true,
-        message:
-          'Model download has been queued successfully. It will start shortly after Ollama and Open WebUI are ready (if not already).',
+        message: t('ollama.downloadQueued'),
       }
     } catch (error) {
       logger.error(
@@ -113,7 +113,7 @@ export class OllamaService {
       )
       return {
         success: false,
-        message: 'Failed to queue model download. Please try again.',
+        message: t('ollama.downloadQueueFailed'),
       }
     }
   }

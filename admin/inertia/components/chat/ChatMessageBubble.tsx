@@ -2,12 +2,15 @@ import classNames from '~/lib/classNames'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { ChatMessage } from '../../../types/chat'
+import { useTranslation } from 'react-i18next'
+import { currentLocale } from '~/lib/i18n'
 
 export interface ChatMessageBubbleProps {
   message: ChatMessage
 }
 
 export default function ChatMessageBubble({ message }: ChatMessageBubbleProps) {
+  const { t } = useTranslation('chat')
   return (
     <div
       className={classNames(
@@ -18,7 +21,7 @@ export default function ChatMessageBubble({ message }: ChatMessageBubbleProps) {
       {message.isThinking && message.thinking && (
         <div className="mb-3 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs">
           <div className="mb-1 flex items-center gap-1.5 font-medium text-amber-700">
-            <span>Reasoning</span>
+            <span>{t('message.reasoning')}</span>
             <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse inline-block" />
           </div>
           <div className="prose prose-xs max-w-none text-amber-900/80 max-h-32 overflow-y-auto">
@@ -30,8 +33,8 @@ export default function ChatMessageBubble({ message }: ChatMessageBubbleProps) {
         <details className="mb-3 rounded border border-gray-200 bg-gray-50 text-xs">
           <summary className="cursor-pointer px-3 py-2 font-medium text-gray-500 hover:text-gray-700 select-none">
             {message.thinkingDuration !== undefined
-              ? `Thought for ${message.thinkingDuration}s`
-              : 'Reasoning'}
+              ? t('message.thoughtFor', { seconds: message.thinkingDuration })
+              : t('message.reasoning')}
           </summary>
           <div className="px-3 pb-3 prose prose-xs max-w-none text-gray-600 max-h-48 overflow-y-auto border-t border-gray-200 pt-2">
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.thinking}</ReactMarkdown>
@@ -108,7 +111,7 @@ export default function ChatMessageBubble({ message }: ChatMessageBubbleProps) {
           message.role === 'user' ? 'text-white/70' : 'text-gray-500'
         )}
       >
-        {message.timestamp.toLocaleTimeString([], {
+        {message.timestamp.toLocaleTimeString(currentLocale(), {
           hour: '2-digit',
           minute: '2-digit',
         })}

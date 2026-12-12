@@ -6,6 +6,7 @@ import { resolveTierResources } from '~/lib/collections'
 import { formatBytes } from '~/lib/util'
 import classNames from 'classnames'
 import DynamicIcon, { DynamicIconName } from './DynamicIcon'
+import { useTranslation } from 'react-i18next'
 
 interface TierSelectionModalProps {
   isOpen: boolean
@@ -22,6 +23,7 @@ const TierSelectionModal: React.FC<TierSelectionModalProps> = ({
   selectedTierSlug,
   onSelectTier,
 }) => {
+  const { t } = useTranslation('easySetup')
   // Local selection state - initialized from prop
   const [localSelectedSlug, setLocalSelectedSlug] = useState<string | null>(null)
 
@@ -107,6 +109,7 @@ const TierSelectionModal: React.FC<TierSelectionModalProps> = ({
                     <button
                       onClick={onClose}
                       className="text-white/70 hover:text-white transition-colors"
+                      aria-label={t('actions.close', { ns: 'common' })}
                     >
                       <IconX size={24} />
                     </button>
@@ -116,7 +119,7 @@ const TierSelectionModal: React.FC<TierSelectionModalProps> = ({
                 {/* Content */}
                 <div className="p-6">
                   <p className="text-gray-600 mb-6">
-                    Select a tier based on your storage capacity and needs. Higher tiers include all content from lower tiers.
+                    {t('tierModal.intro')}
                   </p>
 
                   <div className="space-y-4">
@@ -149,7 +152,7 @@ const TierSelectionModal: React.FC<TierSelectionModalProps> = ({
                                 </h3>
                                 {includedTierName && (
                                   <span className="text-xs text-gray-500">
-                                    (includes {includedTierName})
+                                    {t('tierModal.includes', { name: includedTierName })}
                                   </span>
                                 )}
                               </div>
@@ -160,11 +163,13 @@ const TierSelectionModal: React.FC<TierSelectionModalProps> = ({
                                 <p className="text-xs text-gray-500 mb-2 font-medium">
                                   {includedTierName ? (
                                     <>
-                                      {ownResourceCount} additional {ownResourceCount === 1 ? 'resource' : 'resources'}
-                                      <span className="text-gray-400"> (plus everything in {includedTierName})</span>
+                                      {t('tierModal.additionalResources', { count: ownResourceCount })}
+                                      <span className="text-gray-400">
+                                        {t('tierModal.plusEverything', { name: includedTierName })}
+                                      </span>
                                     </>
                                   ) : (
-                                    <>{ownResourceCount} {ownResourceCount === 1 ? 'resource' : 'resources'} included</>
+                                    <>{t('tierModal.resourcesIncluded', { count: ownResourceCount })}</>
                                   )}
                                 </p>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -206,7 +211,7 @@ const TierSelectionModal: React.FC<TierSelectionModalProps> = ({
                   <div className="mt-6 flex items-start gap-2 text-sm text-gray-500 bg-blue-50 p-3 rounded">
                     <IconInfoCircle size={18} className="text-blue-500 flex-shrink-0 mt-0.5" />
                     <p>
-                      You can change your selection at any time. Click Submit to confirm your choice.
+                      {t('tierModal.info')}
                     </p>
                   </div>
                 </div>
@@ -223,7 +228,7 @@ const TierSelectionModal: React.FC<TierSelectionModalProps> = ({
                         : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                     )}
                   >
-                    Submit
+                    {t('actions.submit', { ns: 'common' })}
                   </button>
                 </div>
               </Dialog.Panel>

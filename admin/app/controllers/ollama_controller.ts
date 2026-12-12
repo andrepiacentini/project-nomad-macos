@@ -8,6 +8,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import { DEFAULT_QUERY_REWRITE_MODEL, RAG_CONTEXT_LIMITS, SYSTEM_PROMPTS } from '../../constants/ollama.js'
 import logger from '@adonisjs/core/services/logger'
 import type { Message } from 'ollama'
+import { t } from '../utils/i18n.js'
 
 @inject()
 export default class OllamaController {
@@ -176,7 +177,7 @@ export default class OllamaController {
     await this.ollamaService.deleteModel(reqData.model)
     return {
       success: true,
-      message: `Model deleted: ${reqData.model}`,
+      message: t('ollama.modelDeleted', { model: reqData.model }),
     }
   }
 
@@ -185,7 +186,7 @@ export default class OllamaController {
     await this.ollamaService.dispatchModelDownload(reqData.model)
     return {
       success: true,
-      message: `Download job dispatched for model: ${reqData.model}`,
+      message: t('ollama.downloadDispatched', { model: reqData.model }),
     }
   }
 

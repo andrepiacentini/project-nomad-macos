@@ -26,6 +26,7 @@ import { randomUUID, createHmac } from 'node:crypto'
 import { DockerService } from './docker_service.js'
 import { SERVICE_NAMES } from '../../constants/service_names.js'
 import { BROADCAST_CHANNELS } from '../../constants/broadcast.js'
+import { t, tEn } from '../utils/i18n.js'
 import Dockerode from 'dockerode'
 
 // HMAC secret for signing submissions to the benchmark repository
@@ -121,20 +122,20 @@ export class BenchmarkService {
       : await this.getLatestResult()
 
     if (!result) {
-      throw new Error('No benchmark result found to submit')
+      throw new Error(t('benchmark.noResultToSubmit'))
     }
 
     // Only allow full benchmarks with AI data to be submitted to repository
     if (result.benchmark_type !== 'full') {
-      throw new Error('Only full benchmarks can be shared with the community. Run a Full Benchmark to share your results.')
+      throw new Error(t('benchmark.onlyFullCanBeShared'))
     }
 
     if (!result.ai_tokens_per_second || result.ai_tokens_per_second <= 0) {
-      throw new Error('Benchmark must include AI performance data. Ensure AI Assistant is installed and run a Full Benchmark.')
+      throw new Error(t('benchmark.aiDataRequired'))
     }
 
     if (result.submitted_to_repository) {
-      throw new Error('Benchmark result has already been submitted')
+      throw new Error(t('benchmark.alreadySubmitted'))
     }
 
     const submission: RepositorySubmission = {
@@ -192,7 +193,7 @@ export class BenchmarkService {
       logger.error(`Failed to submit benchmark to repository: ${detail} (Status: ${statusCode})`)
       
       // Create an error with the status code attached for proper handling upstream
-      const err: any = new Error(`Failed to submit benchmark: ${detail}`)
+      const err: any = new Error(t('benchmark.submitFailed', { error: detail }))
       err.statusCode = statusCode
       throw err
     }
@@ -227,7 +228,7 @@ export class BenchmarkService {
    * Detect system hardware information
    */
   async getHardwareInfo(): Promise<HardwareInfo> {
-    this._updateStatus('detecting_hardware', 'Detecting system hardware...')
+    this._updateStatus('detecting_hardware', 'benchmark.progress.detectingHardware')
 
     try {
       const [cpu, mem, diskLayout, graphics] = await Promise.all([
@@ -340,7 +341,7 @@ export class BenchmarkService {
     }
 
     this.currentBenchmarkId = randomUUID()
-    this._updateStatus('starting', 'Starting benchmark...')
+    this._updateStatus('starting', 'benchmark.progress.starting')
 
     try {
       // Detect hardware
@@ -374,7 +375,7 @@ export class BenchmarkService {
       }
 
       // Calculate NOMAD score
-      this._updateStatus('calculating_score', 'Calculating NOMAD score...')
+      this._updateStatus('calculating_score', 'benchmark.progress.calculatingScore')
       const nomadScore = this._calculateNomadScore(systemScores, aiScores)
 
       // Save result
@@ -398,13 +399,13 @@ export class BenchmarkService {
         submitted_to_repository: false,
       })
 
-      this._updateStatus('completed', 'Benchmark completed successfully')
+      this._updateStatus('completed', 'benchmark.progress.completed')
       this.currentStatus = 'idle'
       this.currentBenchmarkId = null
 
       return result
     } catch (error) {
-      this._updateStatus('error', `Benchmark failed: ${error.message}`)
+      this._updateStatus('error', 'benchmark.progress.failed', { error: error.message })
       this.currentStatus = 'idle'
       this.currentBenchmarkId = null
       throw error
@@ -419,18 +420,18 @@ export class BenchmarkService {
     await this._ensureSysbenchImage()
 
     // Run CPU benchmark
-    this._updateStatus('running_cpu', 'Running CPU benchmark...')
+    this._updateStatus('running_cpu', 'benchmark.progress.runningCpu')
     const cpuResult = await this._runSysbenchCpu()
 
     // Run memory benchmark
-    this._updateStatus('running_memory', 'Running memory benchmark...')
+    this._updateStatus('running_memory', 'benchmark.progress.runningMemory')
     const memoryResult = await this._runSysbenchMemory()
 
     // Run disk benchmarks
-    this._updateStatus('running_disk_read', 'Running disk read benchmark...')
+    this._updateStatus('running_disk_read', 'benchmark.progress.runningDiskRead')
     const diskReadResult = await this._runSysbenchDiskRead()
 
-    this._updateStatus('running_disk_write', 'Running disk write benchmark...')
+    this._updateStatus('running_disk_write', 'benchmark.progress.runningDiskWrite')
     const diskWriteResult = await this._runSysbenchDiskWrite()
 
     // Normalize scores to 0-100 scale
@@ -448,7 +449,7 @@ export class BenchmarkService {
   private async _runAIBenchmark(): Promise<AIScores> {
     try {
 
-    this._updateStatus('running_ai', 'Running AI benchmark...')
+    this._updateStatus('running_ai', 'benchmark.progress.runningAi')
 
     const ollamaAPIURL = await this.dockerService.getServiceURL(SERVICE_NAMES.OLLAMA)
     if (!ollamaAPIURL) {
@@ -596,7 +597,7 @@ export class BenchmarkService {
     try {
       await this.dockerService.docker.getImage(SYSBENCH_IMAGE).inspect()
     } catch {
-      this._updateStatus('starting', `Pulling sysbench image...`)
+      this._updateStatus('starting', 'benchmark.progress.pullingSysbench')
       const pullStream = await this.dockerService.docker.pull(SYSBENCH_IMAGE)
       await new Promise((resolve) => this.dockerService.docker.modem.followProgress(pullStream, resolve))
     }
@@ -770,8 +771,14 @@ export class BenchmarkService {
   /**
    * Broadcast benchmark progress update
    */
-  private _updateStatus(status: BenchmarkStatus, message: string) {
+  private _updateStatus(
+    status: BenchmarkStatus,
+    messageKey: string,
+    messageParams: Record<string, string | number> = {}
+  ) {
     this.currentStatus = status
+    // No request here: English `message` for logs/older clients, `message_key` for the browser to translate
+    const message = tEn(messageKey, messageParams)
 
     const progress: BenchmarkProgress = {
       status,
@@ -784,6 +791,8 @@ export class BenchmarkService {
     transmit.broadcast(BROADCAST_CHANNELS.BENCHMARK_PROGRESS, {
       benchmark_id: this.currentBenchmarkId,
       ...progress,
+      message_key: messageKey,
+      message_params: messageParams,
     })
 
     logger.info(`[BenchmarkService] ${status}: ${message}`)

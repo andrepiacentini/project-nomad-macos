@@ -24,6 +24,9 @@ import api from '~/lib/api'
 import useServiceInstalledStatus from '~/hooks/useServiceInstalledStatus'
 import { SERVICE_NAMES } from '../../../constants/service_names'
 import { BROADCAST_CHANNELS } from '../../../constants/broadcast'
+import { Trans, useTranslation } from 'react-i18next'
+import i18n, { currentLocale } from '~/lib/i18n'
+import { serviceDisplayName } from '~/lib/serviceText'
 
 type BenchmarkProgressWithID = BenchmarkProgress & { benchmark_id: string }
 
@@ -34,7 +37,10 @@ export default function BenchmarkPage(props: {
     currentBenchmarkId: string | null
   }
 }) {
-  const { aiAssistantName } = usePage<{ aiAssistantName: string }>().props
+  const { aiAssistantName: rawAiAssistantName } = usePage<{ aiAssistantName: string }>().props
+  const aiAssistantName = serviceDisplayName(rawAiAssistantName)
+  const { t } = useTranslation(['benchmark', 'common'])
+  const benchmarkTypeLabel = (type: string) => t(`types.${type}`, { defaultValue: type })
   const { subscribe } = useTransmit()
   const queryClient = useQueryClient()
   const aiInstalled = useServiceInstalledStatus(SERVICE_NAMES.OLLAMA)
@@ -80,8 +86,8 @@ export default function BenchmarkPage(props: {
       setProgress({
         status: 'starting',
         progress: 5,
-        message: 'Starting benchmark... This takes 2-5 minutes.',
-        current_stage: 'Starting',
+        message: t('progress.startingMessage'),
+        current_stage: t('progress.startingStage'),
         benchmark_id: '',
         timestamp: new Date().toISOString(),
       })
@@ -94,8 +100,8 @@ export default function BenchmarkPage(props: {
         setProgress({
           status: 'completed',
           progress: 100,
-          message: 'Benchmark completed!',
-          current_stage: 'Complete',
+          message: t('progress.completedMessage'),
+          current_stage: t('progress.completedStage'),
           benchmark_id: data.benchmark_id,
           timestamp: new Date().toISOString(),
         })
@@ -104,8 +110,8 @@ export default function BenchmarkPage(props: {
         setProgress({
           status: 'error',
           progress: 0,
-          message: 'Benchmark failed',
-          current_stage: 'Error',
+          message: t('progress.failedMessage'),
+          current_stage: t('progress.errorStage'),
           benchmark_id: '',
           timestamp: new Date().toISOString(),
         })
@@ -116,8 +122,8 @@ export default function BenchmarkPage(props: {
       setProgress({
         status: 'error',
         progress: 0,
-        message: error.message || 'Benchmark failed',
-        current_stage: 'Error',
+        message: error.message || t('progress.failedMessage'),
+        current_stage: t('progress.errorStage'),
         benchmark_id: '',
         timestamp: new Date().toISOString(),
       })
@@ -137,7 +143,7 @@ export default function BenchmarkPage(props: {
     }) => {
       const res = await api.updateBuilderTag(benchmarkId, builderTag)
       if (!res || !res.success) {
-        throw new Error(res?.error || 'Failed to update builder tag')
+        throw new Error(res?.error || t('errors.updateBuilderTag'))
       }
       return res
     },
@@ -166,7 +172,7 @@ export default function BenchmarkPage(props: {
 
       const res = await api.submitBenchmark(benchmarkId, anonymous)
       if (!res || !res.success) {
-        throw new Error(res?.error || 'Failed to submit benchmark')
+        throw new Error(res?.error || t('errors.submit'))
       }
       return res
     },
@@ -177,7 +183,7 @@ export default function BenchmarkPage(props: {
     onError: (error: any) => {
       // Check if this is a 409 Conflict error (already submitted)
       if (error.status === 409) {
-        setSubmitError('A benchmark for this system with the same or higher score has already been submitted.')
+        setSubmitError(t('errors.alreadySubmitted'))
       } else {
         setSubmitError(error.message)
       }
@@ -216,57 +222,57 @@ export default function BenchmarkPage(props: {
       {
         status: 'detecting_hardware',
         progress: 10,
-        message: 'Detecting system hardware...',
-        label: 'Detecting Hardware',
+        message: t('stages.detectingHardware.message'),
+        label: t('stages.detectingHardware.label'),
         duration: 2000,
       },
       {
         status: 'running_cpu',
         progress: 25,
-        message: 'Running CPU benchmark (30s)...',
-        label: 'CPU Benchmark',
+        message: t('stages.runningCpu.message'),
+        label: t('stages.runningCpu.label'),
         duration: 32000,
       },
       {
         status: 'running_memory',
         progress: 40,
-        message: 'Running memory benchmark...',
-        label: 'Memory Benchmark',
+        message: t('stages.runningMemory.message'),
+        label: t('stages.runningMemory.label'),
         duration: 8000,
       },
       {
         status: 'running_disk_read',
         progress: 55,
-        message: 'Running disk read benchmark (30s)...',
-        label: 'Disk Read Test',
+        message: t('stages.runningDiskRead.message'),
+        label: t('stages.runningDiskRead.label'),
         duration: 35000,
       },
       {
         status: 'running_disk_write',
         progress: 70,
-        message: 'Running disk write benchmark (30s)...',
-        label: 'Disk Write Test',
+        message: t('stages.runningDiskWrite.message'),
+        label: t('stages.runningDiskWrite.label'),
         duration: 35000,
       },
       {
         status: 'downloading_ai_model',
         progress: 80,
-        message: 'Downloading AI benchmark model (first run only)...',
-        label: 'Downloading AI Model',
+        message: t('stages.downloadingAiModel.message'),
+        label: t('stages.downloadingAiModel.label'),
         duration: 5000,
       },
       {
         status: 'running_ai',
         progress: 85,
-        message: 'Running AI inference benchmark...',
-        label: 'AI Inference Test',
+        message: t('stages.runningAi.message'),
+        label: t('stages.runningAi.label'),
         duration: 15000,
       },
       {
         status: 'calculating_score',
         progress: 95,
-        message: 'Calculating NOMAD score...',
-        label: 'Calculating Score',
+        message: t('stages.calculatingScore.message'),
+        label: t('stages.calculatingScore.label'),
         duration: 2000,
       },
     ]
@@ -302,8 +308,17 @@ export default function BenchmarkPage(props: {
 
   // Listen for benchmark progress via SSE (backup for async mode)
   useEffect(() => {
-    const unsubscribe = subscribe(BROADCAST_CHANNELS.BENCHMARK_PROGRESS, (data: BenchmarkProgressWithID) => {
-      setProgress(data)
+    const unsubscribe = subscribe(
+      BROADCAST_CHANNELS.BENCHMARK_PROGRESS,
+      (data: BenchmarkProgressWithID & { message_key?: string; message_params?: Record<string, unknown> }) => {
+      // The server sends English text plus a message_key (see app/services/benchmark_service.ts)
+      setProgress({
+        ...data,
+        message: data.message_key
+          ? i18n.t('activity:' + data.message_key, { ...data.message_params, defaultValue: data.message })
+          : data.message,
+        current_stage: i18n.t('activity:benchmark.stage.' + data.status, { defaultValue: data.current_stage }),
+      })
       if (data.status === 'completed' || data.status === 'error') {
         setIsRunning(false)
         refetchLatest()
@@ -355,13 +370,13 @@ export default function BenchmarkPage(props: {
 
   return (
     <SettingsLayout>
-      <Head title="System Benchmark" />
+      <Head title={t('pageTitle')} />
       <div className="xl:pl-72 w-full">
         <main className="px-6 lg:px-12 py-6 lg:py-8">
           <div className="mb-8">
-            <h1 className="text-4xl font-bold text-desert-green mb-2">System Benchmark</h1>
+            <h1 className="text-4xl font-bold text-desert-green mb-2">{t('title')}</h1>
             <p className="text-desert-stone-dark">
-              Measure your server's performance and compare with the NOMAD community
+              {t('subtitle')}
             </p>
           </div>
 
@@ -369,7 +384,7 @@ export default function BenchmarkPage(props: {
           <section className="mb-12">
             <h2 className="text-2xl font-bold text-desert-green mb-6 flex items-center gap-2">
               <div className="w-1 h-6 bg-desert-green" />
-              Run Benchmark
+              {t('run.title')}
             </h2>
 
             <div className="bg-desert-white rounded-lg p-8 border border-desert-stone-light shadow-sm">
@@ -378,7 +393,7 @@ export default function BenchmarkPage(props: {
                   <div className="flex items-center gap-3">
                     <div className="animate-spin h-6 w-6 border-2 border-desert-green border-t-transparent rounded-full" />
                     <span className="text-lg font-medium">
-                      {progress?.current_stage || 'Running benchmark...'}
+                      {progress?.current_stage || t('run.running')}
                     </span>
                   </div>
                   <div className="w-full bg-desert-stone-lighter rounded-full h-4 overflow-hidden">
@@ -394,7 +409,7 @@ export default function BenchmarkPage(props: {
                   {progress?.status === 'error' && (
                     <Alert
                       type="error"
-                      title="Benchmark Failed"
+                      title={t('run.failedTitle')}
                       message={progress.message}
                       variant="bordered"
                       dismissible
@@ -404,8 +419,8 @@ export default function BenchmarkPage(props: {
                   {showAIRequiredAlert && (
                     <Alert
                       type="warning"
-                      title={`${aiAssistantName} Required`}
-                      message={`Full benchmark requires ${aiAssistantName} to be installed. Install it to measure your complete NOMAD capability and share results with the community.`}
+                      title={t('run.aiRequiredTitle', { name: aiAssistantName })}
+                      message={t('run.aiRequiredMessage', { name: aiAssistantName })}
                       variant="bordered"
                       dismissible
                       onDismiss={() => setShowAIRequiredAlert(false)}
@@ -414,13 +429,12 @@ export default function BenchmarkPage(props: {
                         href="/settings/apps"
                         className="text-sm text-desert-green hover:underline mt-2 inline-block font-medium"
                       >
-                        Go to Apps to install {aiAssistantName} →
+                        {t('run.goToApps', { name: aiAssistantName })}
                       </Link>
                     </Alert>
                   )}
                   <p className="text-desert-stone-dark">
-                    Run a benchmark to measure your system's CPU, memory, disk, and AI inference
-                    performance. The benchmark takes approximately 2-5 minutes to complete.
+                    {t('run.description')}
                   </p>
                   <div className="flex flex-wrap gap-4">
                     <StyledButton
@@ -428,7 +442,7 @@ export default function BenchmarkPage(props: {
                       disabled={runBenchmark.isPending}
                       icon="IconPlayerPlay"
                     >
-                      Run Full Benchmark
+                      {t('run.full')}
                     </StyledButton>
                     <StyledButton
                       variant="secondary"
@@ -436,7 +450,7 @@ export default function BenchmarkPage(props: {
                       disabled={runBenchmark.isPending}
                       icon="IconCpu"
                     >
-                      System Only
+                      {t('run.systemOnly')}
                     </StyledButton>
                     <StyledButton
                       variant="secondary"
@@ -445,24 +459,24 @@ export default function BenchmarkPage(props: {
                       icon="IconWand"
                       title={
                         !aiInstalled
-                          ? `${aiAssistantName} must be installed to run AI benchmark`
+                          ? t('run.aiMustBeInstalled', { name: aiAssistantName })
                           : undefined
                       }
                     >
-                      AI Only
+                      {t('run.aiOnly')}
                     </StyledButton>
                   </div>
                   {!aiInstalled && (
                     <p className="text-sm text-desert-stone-dark">
-                      <span className="text-amber-600">Note:</span> {aiAssistantName} is not
-                      installed.
-                      <Link
-                        href="/settings/apps"
-                        className="text-desert-green hover:underline ml-1"
-                      >
-                        Install it
-                      </Link>{' '}
-                      to run full benchmarks and share results with the community.
+                      <Trans
+                        t={t}
+                        i18nKey="run.aiNotInstalledNote"
+                        values={{ name: aiAssistantName }}
+                        components={{
+                          note: <span className="text-amber-600" />,
+                          link: <Link href="/settings/apps" className="text-desert-green hover:underline" />,
+                        }}
+                      />
                     </p>
                   )}
                 </div>
@@ -476,7 +490,7 @@ export default function BenchmarkPage(props: {
               <section className="mb-12">
                 <h2 className="text-2xl font-bold text-desert-green mb-6 flex items-center gap-2">
                   <div className="w-1 h-6 bg-desert-green" />
-                  NOMAD Score
+                  {t('score.title')}
                 </h2>
 
                 <div className="bg-desert-white rounded-lg p-8 border border-desert-stone-light shadow-sm">
@@ -484,10 +498,10 @@ export default function BenchmarkPage(props: {
                     <div className="shrink-0">
                       <CircularGauge
                         value={latestResult.nomad_score}
-                        label="NOMAD Score"
+                        label={t('score.title')}
                         size="lg"
                         variant="cpu"
-                        subtext="out of 100"
+                        subtext={t('score.outOf100')}
                         icon={<IconChartBar className="w-8 h-8" />}
                       />
                     </div>
@@ -498,22 +512,21 @@ export default function BenchmarkPage(props: {
                         {latestResult.nomad_score.toFixed(1)}
                       </div>
                       <p className="text-desert-stone-dark">
-                        Your NOMAD Score is a weighted composite of all benchmark results.
+                        {t('score.description')}
                       </p>
 
                       {/* Share with Community - Only for full benchmarks with AI data */}
                       {canShareBenchmark && (
                         <div className="space-y-4 mt-6 pt-6 border-t border-desert-stone-light">
-                          <h3 className="font-semibold text-desert-green">Share with Community</h3>
+                          <h3 className="font-semibold text-desert-green">{t('share.title')}</h3>
                           <p className="text-sm text-desert-stone-dark">
-                            Share your benchmark on the community leaderboard. Choose a Builder Tag
-                            to claim your spot, or share anonymously.
+                            {t('share.description')}
                           </p>
 
                           {/* Builder Tag Selector */}
                           <div className="space-y-2">
                             <label className="block text-sm font-medium text-desert-stone-dark">
-                              Your Builder Tag
+                              {t('share.yourBuilderTag')}
                             </label>
                             <BuilderTagSelector
                               value={currentBuilderTag}
@@ -532,7 +545,7 @@ export default function BenchmarkPage(props: {
                               className="w-4 h-4 rounded border-desert-stone-light text-desert-green focus:ring-desert-green"
                             />
                             <span className="text-sm text-desert-stone-dark">
-                              Share anonymously (no Builder Tag shown on leaderboard)
+                              {t('share.anonymously')}
                             </span>
                           </label>
 
@@ -546,12 +559,12 @@ export default function BenchmarkPage(props: {
                             disabled={submitResult.isPending}
                             icon="IconCloudUpload"
                           >
-                            {submitResult.isPending ? 'Submitting...' : 'Share with Community'}
+                            {submitResult.isPending ? t('share.submitting') : t('share.button')}
                           </StyledButton>
                           {submitError && (
                             <Alert
                               type="error"
-                              title="Submission Failed"
+                              title={t('share.failedTitle')}
                               message={submitError}
                               variant="bordered"
                               dismissible
@@ -567,8 +580,8 @@ export default function BenchmarkPage(props: {
                         !canShareBenchmark && (
                           <Alert
                             type="info"
-                            title="Partial Benchmark"
-                            message={`This ${latestResult.benchmark_type} benchmark cannot be shared with the community. Run a Full Benchmark with ${aiAssistantName} installed to share your results.`}
+                            title={t('share.partialTitle')}
+                            message={t('share.partialMessage', { type: benchmarkTypeLabel(latestResult.benchmark_type), name: aiAssistantName })}
                             variant="bordered"
                           />
                         )}
@@ -576,8 +589,8 @@ export default function BenchmarkPage(props: {
                       {latestResult.submitted_to_repository && (
                         <Alert
                           type="success"
-                          title="Shared with Community"
-                          message="Your benchmark has been submitted to the community leaderboard. Thanks for contributing!"
+                          title={t('share.sharedTitle')}
+                          message={t('share.sharedMessage')}
                           variant="bordered"
                         >
                           <a
@@ -586,7 +599,7 @@ export default function BenchmarkPage(props: {
                             rel="noopener noreferrer"
                             className="text-sm text-desert-green hover:underline mt-2 inline-block"
                           >
-                            View the leaderboard →
+                            {t('share.viewLeaderboard')}
                           </a>
                         </Alert>
                       )}
@@ -598,14 +611,14 @@ export default function BenchmarkPage(props: {
               <section className="mb-12">
                 <h2 className="text-2xl font-bold text-desert-green mb-6 flex items-center gap-2">
                   <div className="w-1 h-6 bg-desert-green" />
-                  System Performance
+                  {t('performance.title')}
                 </h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                   <div className="bg-desert-white rounded-lg p-6 border border-desert-stone-light shadow-sm">
                     <CircularGauge
                       value={latestResult.cpu_score * 100}
-                      label="CPU"
+                      label={t('performance.cpu')}
                       size="md"
                       variant="cpu"
                       icon={<IconCpu className="w-6 h-6" />}
@@ -614,7 +627,7 @@ export default function BenchmarkPage(props: {
                   <div className="bg-desert-white rounded-lg p-6 border border-desert-stone-light shadow-sm">
                     <CircularGauge
                       value={latestResult.memory_score * 100}
-                      label="Memory"
+                      label={t('performance.memory')}
                       size="md"
                       variant="memory"
                       icon={<IconDatabase className="w-6 h-6" />}
@@ -623,7 +636,7 @@ export default function BenchmarkPage(props: {
                   <div className="bg-desert-white rounded-lg p-6 border border-desert-stone-light shadow-sm">
                     <CircularGauge
                       value={latestResult.disk_read_score * 100}
-                      label="Disk Read"
+                      label={t('performance.diskRead')}
                       size="md"
                       variant="disk"
                       icon={<IconServer className="w-6 h-6" />}
@@ -632,7 +645,7 @@ export default function BenchmarkPage(props: {
                   <div className="bg-desert-white rounded-lg p-6 border border-desert-stone-light shadow-sm">
                     <CircularGauge
                       value={latestResult.disk_write_score * 100}
-                      label="Disk Write"
+                      label={t('performance.diskWrite')}
                       size="md"
                       variant="disk"
                       icon={<IconServer className="w-6 h-6" />}
@@ -645,7 +658,7 @@ export default function BenchmarkPage(props: {
               <section className="mb-12">
                 <h2 className="text-2xl font-bold text-desert-green mb-6 flex items-center gap-2">
                   <div className="w-1 h-6 bg-desert-green" />
-                  AI Performance
+                  {t('ai.title')}
                 </h2>
 
                 {latestResult.ai_tokens_per_second ? (
@@ -653,7 +666,7 @@ export default function BenchmarkPage(props: {
                     <div className="bg-desert-white rounded-lg p-6 border border-desert-stone-light shadow-sm">
                       <CircularGauge
                         value={getAIScore(latestResult.ai_tokens_per_second)}
-                        label="AI Score"
+                        label={t('ai.score')}
                         size="md"
                         variant="cpu"
                         icon={<IconRobot className="w-6 h-6" />}
@@ -667,8 +680,8 @@ export default function BenchmarkPage(props: {
                             {latestResult.ai_tokens_per_second.toFixed(1)}
                           </div>
                           <div className="text-sm text-desert-stone-dark flex items-center gap-1">
-                            Tokens per Second
-                            <InfoTooltip text="How fast the AI generates text. Higher is better. 30+ tokens/sec feels responsive, 60+ feels instant." />
+                            {t('ai.tokensPerSecond')}
+                            <InfoTooltip text={t('ai.tokensPerSecondTooltip')} />
                           </div>
                         </div>
                       </div>
@@ -678,11 +691,11 @@ export default function BenchmarkPage(props: {
                         <IconRobot className="w-10 h-10 text-desert-green" />
                         <div>
                           <div className="text-3xl font-bold text-desert-green">
-                            {latestResult.ai_time_to_first_token?.toFixed(0) || 'N/A'} ms
+                            {latestResult.ai_time_to_first_token?.toFixed(0) || t('notAvailable')} ms
                           </div>
                           <div className="text-sm text-desert-stone-dark flex items-center gap-1">
-                            Time to First Token
-                            <InfoTooltip text="How quickly the AI starts responding after you send a message. Lower is better. Under 500ms feels instant." />
+                            {t('ai.timeToFirstToken')}
+                            <InfoTooltip text={t('ai.timeToFirstTokenTooltip')} />
                           </div>
                         </div>
                       </div>
@@ -692,10 +705,9 @@ export default function BenchmarkPage(props: {
                   <div className="bg-desert-white rounded-lg p-6 border border-desert-stone-light shadow-sm">
                     <div className="text-center text-desert-stone-dark">
                       <IconRobot className="w-12 h-12 mx-auto mb-3 opacity-40" />
-                      <p className="font-medium">No AI Benchmark Data</p>
+                      <p className="font-medium">{t('ai.noDataTitle')}</p>
                       <p className="text-sm mt-1">
-                        Run a Full Benchmark or AI Only benchmark to measure AI inference
-                        performance.
+                        {t('ai.noDataMessage')}
                       </p>
                     </div>
                   </div>
@@ -705,28 +717,28 @@ export default function BenchmarkPage(props: {
               <section className="mb-12">
                 <h2 className="text-2xl font-bold text-desert-green mb-6 flex items-center gap-2">
                   <div className="w-1 h-6 bg-desert-green" />
-                  Hardware Information
+                  {t('hardware.title')}
                 </h2>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <InfoCard
-                    title="Processor"
+                    title={t('hardware.processor')}
                     icon={<IconCpu className="w-6 h-6" />}
                     variant="elevated"
                     data={[
-                      { label: 'Model', value: latestResult.cpu_model },
-                      { label: 'Cores', value: latestResult.cpu_cores },
-                      { label: 'Threads', value: latestResult.cpu_threads },
+                      { label: t('hardware.model'), value: latestResult.cpu_model },
+                      { label: t('hardware.cores'), value: latestResult.cpu_cores },
+                      { label: t('hardware.threads'), value: latestResult.cpu_threads },
                     ]}
                   />
                   <InfoCard
-                    title="System"
+                    title={t('hardware.system')}
                     icon={<IconServer className="w-6 h-6" />}
                     variant="elevated"
                     data={[
-                      { label: 'RAM', value: formatBytes(latestResult.ram_bytes) },
-                      { label: 'Disk Type', value: latestResult.disk_type.toUpperCase() },
-                      { label: 'GPU', value: latestResult.gpu_model || 'Not detected' },
+                      { label: t('hardware.ram'), value: formatBytes(latestResult.ram_bytes) },
+                      { label: t('hardware.diskType'), value: latestResult.disk_type.toUpperCase() },
+                      { label: t('hardware.gpu'), value: latestResult.gpu_model || t('hardware.notDetected') },
                     ]}
                   />
                 </div>
@@ -735,7 +747,7 @@ export default function BenchmarkPage(props: {
               <section>
                 <h2 className="text-2xl font-bold text-desert-green mb-6 flex items-center gap-2">
                   <div className="w-1 h-6 bg-desert-green" />
-                  Benchmark Details
+                  {t('details.title')}
                 </h2>
 
                 <div className="bg-desert-white rounded-lg border border-desert-stone-light shadow-sm overflow-hidden">
@@ -746,25 +758,25 @@ export default function BenchmarkPage(props: {
                   >
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm text-left flex-1">
                       <div>
-                        <div className="text-desert-stone-dark">Benchmark ID</div>
+                        <div className="text-desert-stone-dark">{t('details.benchmarkId')}</div>
                         <div className="font-mono text-xs">
                           {latestResult.benchmark_id.slice(0, 8)}...
                         </div>
                       </div>
                       <div>
-                        <div className="text-desert-stone-dark">Type</div>
-                        <div className="capitalize">{latestResult.benchmark_type}</div>
+                        <div className="text-desert-stone-dark">{t('details.type')}</div>
+                        <div className="capitalize">{benchmarkTypeLabel(latestResult.benchmark_type)}</div>
                       </div>
                       <div>
-                        <div className="text-desert-stone-dark">Date</div>
+                        <div className="text-desert-stone-dark">{t('details.date')}</div>
                         <div>
                           {new Date(
                             latestResult.created_at as unknown as string
-                          ).toLocaleDateString()}
+                          ).toLocaleDateString(currentLocale())}
                         </div>
                       </div>
                       <div>
-                        <div className="text-desert-stone-dark">NOMAD Score</div>
+                        <div className="text-desert-stone-dark">{t('score.title')}</div>
                         <div className="font-bold text-desert-green">
                           {latestResult.nomad_score.toFixed(1)}
                         </div>
@@ -781,28 +793,28 @@ export default function BenchmarkPage(props: {
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {/* Raw Scores */}
                         <div>
-                          <h4 className="font-semibold text-desert-green mb-3">Raw Scores</h4>
+                          <h4 className="font-semibold text-desert-green mb-3">{t('details.rawScores')}</h4>
                           <div className="space-y-2 text-sm">
                             <div className="flex justify-between">
-                              <span className="text-desert-stone-dark">CPU Score</span>
+                              <span className="text-desert-stone-dark">{t('details.cpuScore')}</span>
                               <span className="font-mono">
                                 {(latestResult.cpu_score * 100).toFixed(1)}%
                               </span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-desert-stone-dark">Memory Score</span>
+                              <span className="text-desert-stone-dark">{t('details.memoryScore')}</span>
                               <span className="font-mono">
                                 {(latestResult.memory_score * 100).toFixed(1)}%
                               </span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-desert-stone-dark">Disk Read Score</span>
+                              <span className="text-desert-stone-dark">{t('details.diskReadScore')}</span>
                               <span className="font-mono">
                                 {(latestResult.disk_read_score * 100).toFixed(1)}%
                               </span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-desert-stone-dark">Disk Write Score</span>
+                              <span className="text-desert-stone-dark">{t('details.diskWriteScore')}</span>
                               <span className="font-mono">
                                 {(latestResult.disk_write_score * 100).toFixed(1)}%
                               </span>
@@ -810,17 +822,17 @@ export default function BenchmarkPage(props: {
                             {latestResult.ai_tokens_per_second && (
                               <>
                                 <div className="flex justify-between">
-                                  <span className="text-desert-stone-dark">AI Tokens/sec</span>
+                                  <span className="text-desert-stone-dark">{t('details.aiTokensPerSec')}</span>
                                   <span className="font-mono">
                                     {latestResult.ai_tokens_per_second.toFixed(1)}
                                   </span>
                                 </div>
                                 <div className="flex justify-between">
                                   <span className="text-desert-stone-dark">
-                                    AI Time to First Token
+                                    {t('details.aiTimeToFirstToken')}
                                   </span>
                                   <span className="font-mono">
-                                    {latestResult.ai_time_to_first_token?.toFixed(0) || 'N/A'} ms
+                                    {latestResult.ai_time_to_first_token?.toFixed(0) || t('notAvailable')} ms
                                   </span>
                                 </div>
                               </>
@@ -830,45 +842,45 @@ export default function BenchmarkPage(props: {
 
                         {/* Benchmark Info */}
                         <div>
-                          <h4 className="font-semibold text-desert-green mb-3">Benchmark Info</h4>
+                          <h4 className="font-semibold text-desert-green mb-3">{t('details.info')}</h4>
                           <div className="space-y-2 text-sm">
                             <div className="flex justify-between">
-                              <span className="text-desert-stone-dark">Full Benchmark ID</span>
+                              <span className="text-desert-stone-dark">{t('details.fullBenchmarkId')}</span>
                               <span className="font-mono text-xs">{latestResult.benchmark_id}</span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-desert-stone-dark">Benchmark Type</span>
-                              <span className="capitalize">{latestResult.benchmark_type}</span>
+                              <span className="text-desert-stone-dark">{t('details.benchmarkType')}</span>
+                              <span className="capitalize">{benchmarkTypeLabel(latestResult.benchmark_type)}</span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-desert-stone-dark">Run Date</span>
+                              <span className="text-desert-stone-dark">{t('details.runDate')}</span>
                               <span>
                                 {new Date(
                                   latestResult.created_at as unknown as string
-                                ).toLocaleString()}
+                                ).toLocaleString(currentLocale())}
                               </span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-desert-stone-dark">Builder Tag</span>
+                              <span className="text-desert-stone-dark">{t('details.builderTag')}</span>
                               <span className="font-mono">
-                                {latestResult.builder_tag || 'Not set'}
+                                {latestResult.builder_tag || t('details.notSet')}
                               </span>
                             </div>
                             {latestResult.ai_model_used && (
                               <div className="flex justify-between">
-                                <span className="text-desert-stone-dark">AI Model Used</span>
+                                <span className="text-desert-stone-dark">{t('details.aiModelUsed')}</span>
                                 <span>{latestResult.ai_model_used}</span>
                               </div>
                             )}
                             <div className="flex justify-between">
                               <span className="text-desert-stone-dark">
-                                Submitted to Repository
+                                {t('details.submittedToRepository')}
                               </span>
-                              <span>{latestResult.submitted_to_repository ? 'Yes' : 'No'}</span>
+                              <span>{latestResult.submitted_to_repository ? t('common:actions.yes') : t('common:actions.no')}</span>
                             </div>
                             {latestResult.repository_id && (
                               <div className="flex justify-between">
-                                <span className="text-desert-stone-dark">Repository ID</span>
+                                <span className="text-desert-stone-dark">{t('details.repositoryId')}</span>
                                 <span className="font-mono text-xs">
                                   {latestResult.repository_id}
                                 </span>
@@ -887,7 +899,7 @@ export default function BenchmarkPage(props: {
                 <section className="mb-12">
                   <h2 className="text-2xl font-bold text-desert-green mb-6 flex items-center gap-2">
                     <div className="w-1 h-6 bg-desert-green" />
-                    Benchmark History
+                    {t('history.title')}
                   </h2>
 
                   <div className="bg-desert-white rounded-lg border border-desert-stone-light shadow-sm overflow-hidden">
@@ -898,8 +910,7 @@ export default function BenchmarkPage(props: {
                       <div className="flex items-center gap-2">
                         <IconClock className="w-5 h-5 text-desert-stone-dark" />
                         <span className="font-medium text-desert-green">
-                          {benchmarkHistory.length} benchmark
-                          {benchmarkHistory.length !== 1 ? 's' : ''} recorded
+                          {t('history.recorded', { count: benchmarkHistory.length })}
                         </span>
                       </div>
                       <IconChevronDown
@@ -914,19 +925,19 @@ export default function BenchmarkPage(props: {
                             <thead className="bg-desert-stone-lighter/50">
                               <tr>
                                 <th className="text-left p-3 font-medium text-desert-stone-dark">
-                                  Date
+                                  {t('history.date')}
                                 </th>
                                 <th className="text-left p-3 font-medium text-desert-stone-dark">
-                                  Type
+                                  {t('history.type')}
                                 </th>
                                 <th className="text-left p-3 font-medium text-desert-stone-dark">
-                                  Score
+                                  {t('history.score')}
                                 </th>
                                 <th className="text-left p-3 font-medium text-desert-stone-dark">
-                                  Builder Tag
+                                  {t('history.builderTag')}
                                 </th>
                                 <th className="text-left p-3 font-medium text-desert-stone-dark">
-                                  Shared
+                                  {t('history.shared')}
                                 </th>
                               </tr>
                             </thead>
@@ -943,9 +954,9 @@ export default function BenchmarkPage(props: {
                                   <td className="p-3">
                                     {new Date(
                                       result.created_at as unknown as string
-                                    ).toLocaleDateString()}
+                                    ).toLocaleDateString(currentLocale())}
                                   </td>
-                                  <td className="p-3 capitalize">{result.benchmark_type}</td>
+                                  <td className="p-3 capitalize">{benchmarkTypeLabel(result.benchmark_type)}</td>
                                   <td className="p-3">
                                     <span className="font-bold text-desert-green">
                                       {result.nomad_score.toFixed(1)}
@@ -977,8 +988,8 @@ export default function BenchmarkPage(props: {
           {!latestResult && !isRunning && (
             <Alert
               type="info"
-              title="No Benchmark Results"
-              message="Run your first benchmark to see your server's performance scores."
+              title={t('empty.title')}
+              message={t('empty.message')}
               variant="bordered"
             />
           )}

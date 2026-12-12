@@ -20,6 +20,7 @@ import logger from '@adonisjs/core/services/logger'
 import InstalledResource from '#models/installed_resource'
 import { CollectionManifestService } from './collection_manifest_service.js'
 import type { CollectionWithStatus, MapsSpec } from '../../types/collections.js'
+import { t } from '../utils/i18n.js'
 
 const BASE_ASSETS_MIME_TYPES = [
   'application/gzip',
@@ -235,12 +236,12 @@ export class MapService implements IMapService {
     try {
       const parsed = new URL(url)
       if (!parsed.pathname.endsWith('.pmtiles')) {
-        throw new Error(`Invalid PMTiles file URL: ${url}. URL must end with .pmtiles`)
+        throw new Error(t('maps.invalidUrl', { url }))
       }
 
       const filename = url.split('/').pop()
       if (!filename) {
-        throw new Error('Could not determine filename from URL')
+        throw new Error(t('maps.noFilename'))
       }
 
       // Perform a HEAD request to get the content length
@@ -248,7 +249,9 @@ export class MapService implements IMapService {
       const response = await axios.head(url)
 
       if (response.status !== 200) {
-        throw new Error(`Failed to fetch file info: ${response.status} ${response.statusText}`)
+        throw new Error(
+          t('maps.fileInfoFailed', { status: response.status, statusText: response.statusText })
+        )
       }
 
       const contentLength = response.headers['content-length']
@@ -256,7 +259,7 @@ export class MapService implements IMapService {
 
       return { filename, size }
     } catch (error: any) {
-      return { message: `Preflight check failed: ${error.message}` }
+      return { message: t('maps.preflightFailed', { error: error.message }) }
     }
   }
 

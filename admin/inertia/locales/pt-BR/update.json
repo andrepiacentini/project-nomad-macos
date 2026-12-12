@@ -1,0 +1,107 @@
+{
+  "pageTitle": "Atualização do sistema",
+  "heading": "Atualização do sistema",
+  "subtitle": "Mantenha sua instância do Project N.O.M.A.D. atualizada com os recursos e melhorias mais recentes.",
+  "unknownError": "Erro desconhecido",
+  "errors": {
+    "fetchStatus": "Falha ao obter o status da atualização",
+    "startUpdate": "Falha ao iniciar a atualização",
+    "fetchLogs": "Falha ao obter os logs da atualização",
+    "checkUpdates": "Falha ao verificar atualizações"
+  },
+  "notifications": {
+    "updateAvailable": "Atualização disponível: {{version}}",
+    "upToDate": "O sistema está atualizado",
+    "settingUpdated": "Configuração atualizada com sucesso.",
+    "settingError": "Ocorreu um erro ao atualizar a configuração. Tente novamente.",
+    "subscribed": "Inscrição nas notas de versão feita com sucesso!",
+    "subscribeFailed": "Falha na inscrição: {{error}}",
+    "subscribeError": "Erro ao se inscrever nas notas de versão: {{error}}"
+  },
+  "alerts": {
+    "updateFailed": "Falha na atualização",
+    "containerRestartingTitle": "Reiniciando o contêiner",
+    "containerRestartingMessage": "O contêiner de administração está reiniciando. Esta página será recarregada automaticamente quando a atualização terminar.",
+    "connectionLostTitle": "Conexão perdida temporariamente (esperado)",
+    "connectionLostMessage": "Você pode ver notificações de erro enquanto o backend reinicia durante a atualização. Isso é totalmente normal e esperado. A conexão deve voltar em instantes.",
+    "backupTitle": "Lembrete de backup",
+    "backupMessage": "Embora as atualizações sejam feitas para ser seguras, é sempre recomendado fazer backup dos dados importantes antes de continuar.",
+    "downtimeTitle": "Indisponibilidade temporária",
+    "downtimeMessage": "Os serviços ficarão indisponíveis por alguns instantes durante a atualização. Isso costuma levar de 2 a 5 minutos, dependendo da sua conexão com a internet."
+  },
+  "status": {
+    "updateAvailable": "Atualização disponível",
+    "upToDate": "Sistema atualizado",
+    "newVersion": "Uma nova versão ({{version}}) está disponível para sua instância do Project N.O.M.A.D.",
+    "latestRunning": "Seu sistema está na versão mais recente!",
+    "currentVersion": "Versão atual",
+    "latestVersion": "Versão mais recente",
+    "progress": "{{progress}}% concluído"
+  },
+  "stages": {
+    "idle": "Preparando a atualização",
+    "starting": "Iniciando",
+    "pulling": "Baixando imagens",
+    "pulled": "Imagens baixadas",
+    "recreating": "Recriando contêineres",
+    "complete": "Concluído",
+    "error": "Erro"
+  },
+  "buttons": {
+    "startUpdate": "Iniciar atualização",
+    "noUpdate": "Nenhuma atualização disponível",
+    "checkAgain": "Verificar novamente",
+    "viewLogs": "Ver logs da atualização",
+    "subscribe": "Inscrever-se"
+  },
+  "howItWorks": {
+    "title": "O que acontece durante uma atualização?",
+    "pullTitle": "Baixar as imagens mais recentes",
+    "pullText": "Baixa as imagens Docker mais novas de todos os contêineres principais",
+    "recreateTitle": "Recriar contêineres",
+    "recreateText": "Para e recria com segurança todos os contêineres principais com as novas imagens",
+    "reloadTitle": "Recarregamento automático",
+    "reloadText": "Esta página será recarregada automaticamente quando a atualização terminar"
+  },
+  "earlyAccess": {
+    "title": "Acesso antecipado",
+    "label": "Ativar acesso antecipado",
+    "description": "Receba versões candidatas (RC) antes do lançamento oficial. Observação: versões RC podem conter bugs e não são recomendadas para ambientes em que estabilidade e integridade dos dados sejam críticas."
+  },
+  "newsletter": {
+    "heading": "Quer acompanhar as novidades do Project N.O.M.A.D.? Inscreva-se para receber as notas de versão direto no seu e-mail. Cancele quando quiser.",
+    "placeholder": "Seu endereço de e-mail",
+    "privacy": "Respeitamos sua privacidade. O Project N.O.M.A.D. nunca vai compartilhar seu e-mail com terceiros nem enviar spam."
+  },
+  "logs": {
+    "title": "Logs da atualização",
+    "empty": "Ainda não há logs disponíveis..."
+  },
+  "content": {
+    "title": "Atualizações de conteúdo",
+    "description": "Verifique se há versões mais novas dos arquivos ZIM e mapas instalados.",
+    "checkButton": "Verificar atualizações de conteúdo",
+    "checkFailed": "Falha ao verificar atualizações de conteúdo",
+    "issueTitle": "Problema na verificação de atualizações",
+    "upToDateTitle": "Todo o conteúdo está atualizado",
+    "upToDateMessage": "Todo o conteúdo instalado está na versão mais recente disponível.",
+    "available_one": "{{count}} atualização disponível",
+    "available_other": "{{count}} atualizações disponíveis",
+    "updateAll": "Atualizar tudo ({{count}})",
+    "lastChecked": "Última verificação: {{time}}",
+    "updateStarted": "Atualização iniciada para {{id}}",
+    "startFailed": "Falha ao iniciar a atualização",
+    "startFailedFor": "Falha ao iniciar a atualização de {{id}}",
+    "started_one": "{{count}} atualização iniciada",
+    "started_other": "{{count}} atualizações iniciadas",
+    "notStarted_one": "Não foi possível iniciar {{count}} atualização",
+    "notStarted_other": "Não foi possível iniciar {{count}} atualizações",
+    "applyFailed": "Falha ao aplicar as atualizações",
+    "columns": {
+      "title": "Título",
+      "type": "Tipo",
+      "version": "Versão"
+    },
+    "typeMap": "Mapa"
+  }
+}

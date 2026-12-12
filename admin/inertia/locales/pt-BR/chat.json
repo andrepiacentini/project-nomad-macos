@@ -1,0 +1,72 @@
+{
+  "openChat": "Abrir chat",
+  "close": "Fechar chat",
+  "newChat": "Novo chat",
+  "header": {
+    "modelLabel": "Modelo:",
+    "loadingModels": "Carregando modelos...",
+    "noModelsInstalled": "Nenhum modelo instalado"
+  },
+  "sidebar": {
+    "noPreviousChats": "Nenhum chat anterior",
+    "logoAlt": "Logotipo do Project N.O.M.A.D.",
+    "openInNewTab": "Abrir em nova aba",
+    "backToHome": "Voltar ao início",
+    "modelsAndSettings": "Modelos e configurações",
+    "knowledgeBase": "Base de conhecimento",
+    "clearHistory": "Limpar histórico"
+  },
+  "clearHistory": {
+    "title": "Limpar todo o histórico de chats?",
+    "confirm": "Limpar tudo",
+    "body": "Tem certeza de que deseja excluir todas as sessões de chat? Esta ação não pode ser desfeita e todas as conversas serão excluídas permanentemente."
+  },
+  "errors": {
+    "noResponse": "Desculpe, não consegui gerar uma resposta.",
+    "requestFailed": "Desculpe, ocorreu um erro ao processar sua solicitação. Tente novamente."
+  },
+  "interface": {
+    "emptyTitle": "Inicie uma conversa",
+    "emptyDescription": "Converse com os modelos de linguagem instalados diretamente na Central de Comando.",
+    "suggestions": "Sugestões:",
+    "thinking": "Pensando",
+    "suggestionsHint": "Precisa de inspiração? Ative as sugestões de chat nas configurações para começar com exemplos de prompts.",
+    "placeholder": "Digite sua mensagem para {{name}}... (Shift+Enter para nova linha)",
+    "send": "Enviar mensagem",
+    "rewriteModelMissing": "O modelo {{model}} não está instalado. Considere <link>baixá-lo</link> para melhorar o desempenho da geração aumentada por recuperação (RAG).",
+    "downloadTitle": "Baixar {{model}}?",
+    "downloadBody": "Isso vai iniciar um download em segundo plano de <model>{{model}}</model>, que pode levar algum tempo. O modelo será usado para reescrever as consultas e melhorar o desempenho da recuperação do RAG.",
+    "downloadQueued": "Download do modelo adicionado à fila",
+    "downloadFailed": "Não foi possível adicionar o download do modelo à fila"
+  },
+  "message": {
+    "reasoning": "Raciocínio",
+    "thoughtFor": "Pensou por {{seconds}} s"
+  },
+  "knowledgeBase": {
+    "title": "Base de conhecimento",
+    "close": "Fechar",
+    "upload": "Enviar",
+    "uploadSuccess": "Documento enviado e adicionado à fila de processamento",
+    "uploadFailed": "Não foi possível enviar o documento",
+    "deleteSuccess": "Arquivo removido da base de conhecimento.",
+    "deleteFailed": "Não foi possível excluir o arquivo.",
+    "syncSuccess": "Armazenamento sincronizado. Se novos arquivos foram encontrados, eles foram adicionados à fila de processamento.",
+    "syncFailed": "Não foi possível sincronizar o armazenamento",
+    "syncConfirmTitle": "Confirmar sincronização?",
+    "syncConfirm": "Confirmar sincronização",
+    "syncConfirmBody": "Isso vai verificar os diretórios de armazenamento do NOMAD em busca de novos arquivos e adicioná-los à fila de processamento. É útil se você adicionou arquivos manualmente ao armazenamento ou quer garantir que tudo esteja atualizado. Se novos arquivos forem encontrados e processados, o uso de recursos pode aumentar temporariamente. Deseja continuar?",
+    "whyTitle": "Por que enviar documentos para a sua base de conhecimento?",
+    "integrationTitle": "Integração de {{name}} com a base de conhecimento",
+    "integrationBody": "Quando você envia documentos para a sua base de conhecimento, o NOMAD processa e gera embeddings do conteúdo, tornando-o diretamente acessível para {{name}}. Assim, {{name}} pode consultar seus documentos durante as conversas e dar respostas mais precisas e personalizadas com base nos dados enviados.",
+    "ocrTitle": "Processamento de documentos aprimorado com OCR",
+    "ocrBody": "O NOMAD tem reconhecimento óptico de caracteres (OCR) integrado, que extrai texto de documentos baseados em imagem, como PDFs digitalizados ou fotos. Assim, mesmo que seus documentos não estejam em um formato de texto padrão, o NOMAD consegue processar e gerar embeddings do conteúdo para uso pela IA.",
+    "libraryTitle": "Integração com a Biblioteca de informações",
+    "libraryBody": "O NOMAD descobre e extrai automaticamente qualquer conteúdo que você salvar na sua Biblioteca de informações (se instalada), deixando-o disponível na hora para {{name}}, sem nenhuma etapa extra.",
+    "storedFiles": "Arquivos armazenados na base de conhecimento",
+    "syncStorage": "Sincronizar armazenamento",
+    "fileName": "Nome do arquivo",
+    "removeConfirm": "Remover da base de conhecimento?",
+    "deleting": "Excluindo…"
+  }
+}

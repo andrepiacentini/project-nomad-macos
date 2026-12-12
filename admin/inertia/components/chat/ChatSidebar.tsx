@@ -5,6 +5,8 @@ import { ChatSession } from '../../../types/chat'
 import { IconMessage } from '@tabler/icons-react'
 import { useState } from 'react'
 import KnowledgeBaseModal from './KnowledgeBaseModal'
+import { useTranslation } from 'react-i18next'
+import { serviceDisplayName } from '~/lib/serviceText'
 
 interface ChatSidebarProps {
   sessions: ChatSession[]
@@ -23,6 +25,7 @@ export default function ChatSidebar({
   onClearHistory,
   isInModal = false,
 }: ChatSidebarProps) {
+  const { t } = useTranslation('chat')
   const { aiAssistantName } = usePage<{ aiAssistantName: string }>().props
   const [isKnowledgeBaseModalOpen, setIsKnowledgeBaseModalOpen] = useState(
     () => new URLSearchParams(window.location.search).get('knowledge_base') === 'true'
@@ -42,13 +45,13 @@ export default function ChatSidebar({
     <div className="w-64 bg-gray-50 border-r border-gray-200 flex flex-col h-full">
       <div className="p-4 border-b border-gray-200 h-[75px] flex items-center justify-center">
         <StyledButton onClick={onNewChat} icon="IconPlus" variant="primary" fullWidth>
-          New Chat
+          {t('newChat')}
         </StyledButton>
       </div>
 
       <div className="flex-1 overflow-y-auto">
         {sessions.length === 0 ? (
-          <div className="p-4 text-center text-gray-500 text-sm">No previous chats</div>
+          <div className="p-4 text-center text-gray-500 text-sm">{t('sidebar.noPreviousChats')}</div>
         ) : (
           <div className="p-2 space-y-1">
             {sessions.map((session) => (
@@ -70,7 +73,7 @@ export default function ChatSidebar({
                     )}
                   />
                   <div className="flex-1 min-w-0">
-                    <div className="font-medium text-sm truncate">{session.title}</div>
+                    <div className="font-medium text-sm truncate">{session.title === 'New Chat' ? t('newChat') : session.title}</div>
                     {session.lastMessage && (
                       <div
                         className={classNames(
@@ -89,7 +92,7 @@ export default function ChatSidebar({
         )}
       </div>
       <div className="p-4 flex flex-col items-center justify-center gap-y-2">
-        <img src="/project_nomad_logo.png" alt="Project Nomad Logo" className="h-28 w-28 mb-6" />
+        <img src="/project_nomad_logo.png" alt={t('sidebar.logoAlt')} className="h-28 w-28 mb-6" />
         <StyledButton
           onClick={() => {
             if (isInModal) {
@@ -103,7 +106,7 @@ export default function ChatSidebar({
           size="sm"
           fullWidth
         >
-          {isInModal ? 'Open in New Tab' : 'Back to Home'}
+          {isInModal ? t('sidebar.openInNewTab') : t('sidebar.backToHome')}
         </StyledButton>
         <StyledButton
           onClick={() => {
@@ -114,7 +117,7 @@ export default function ChatSidebar({
           size="sm"
           fullWidth
         >
-          Models & Settings
+          {t('sidebar.modelsAndSettings')}
         </StyledButton>
         <StyledButton
           onClick={() => {
@@ -125,7 +128,7 @@ export default function ChatSidebar({
           size="sm"
           fullWidth
         >
-          Knowledge Base
+          {t('sidebar.knowledgeBase')}
         </StyledButton>
         {sessions.length > 0 && (
           <StyledButton
@@ -135,12 +138,12 @@ export default function ChatSidebar({
             size="sm"
             fullWidth
           >
-            Clear History
+            {t('sidebar.clearHistory')}
           </StyledButton>
         )}
       </div>
       {isKnowledgeBaseModalOpen && (
-        <KnowledgeBaseModal aiAssistantName={aiAssistantName} onClose={handleCloseKnowledgeBase} />
+        <KnowledgeBaseModal aiAssistantName={serviceDisplayName(aiAssistantName)} onClose={handleCloseKnowledgeBase} />
       )}
     </div>
   )
