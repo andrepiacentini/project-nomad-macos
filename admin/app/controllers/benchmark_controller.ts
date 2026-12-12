@@ -5,6 +5,7 @@ import { runBenchmarkValidator, submitBenchmarkValidator } from '#validators/ben
 import { RunBenchmarkJob } from '#jobs/run_benchmark_job'
 import type { BenchmarkType } from '../../types/benchmark.js'
 import { randomUUID } from 'node:crypto'
+import { t } from '../utils/i18n.js'
 
 @inject()
 export default class BenchmarkController {
@@ -23,7 +24,7 @@ export default class BenchmarkController {
     if (status.status !== 'idle') {
       return response.status(409).send({
         success: false,
-        error: 'A benchmark is already running',
+        error: t('benchmark.alreadyRunning'),
         current_benchmark_id: status.benchmarkId,
       })
     }
@@ -72,8 +73,8 @@ export default class BenchmarkController {
       job_id: job?.id || benchmarkId,
       benchmark_id: benchmarkId,
       message: created
-        ? `${benchmarkType} benchmark started`
-        : 'Benchmark job already exists',
+        ? t('benchmark.started', { type: benchmarkType })
+        : t('benchmark.jobAlreadyExists'),
     })
   }
 
@@ -85,7 +86,7 @@ export default class BenchmarkController {
     if (status.status !== 'idle') {
       return response.status(409).send({
         success: false,
-        error: 'A benchmark is already running',
+        error: t('benchmark.alreadyRunning'),
       })
     }
 
@@ -99,7 +100,7 @@ export default class BenchmarkController {
     return response.status(201).send({
       success: true,
       benchmark_id: benchmarkId,
-      message: 'System benchmark started',
+      message: t('benchmark.systemStarted'),
     })
   }
 
@@ -111,7 +112,7 @@ export default class BenchmarkController {
     if (status.status !== 'idle') {
       return response.status(409).send({
         success: false,
-        error: 'A benchmark is already running',
+        error: t('benchmark.alreadyRunning'),
       })
     }
 
@@ -125,7 +126,7 @@ export default class BenchmarkController {
     return response.status(201).send({
       success: true,
       benchmark_id: benchmarkId,
-      message: 'AI benchmark started',
+      message: t('benchmark.aiStarted'),
     })
   }
 
@@ -158,7 +159,7 @@ export default class BenchmarkController {
     const result = await this.benchmarkService.getResultById(params.id)
     if (!result) {
       return response.status(404).send({
-        error: 'Benchmark result not found',
+        error: t('benchmark.resultNotFound'),
       })
     }
     return { result }
@@ -198,7 +199,7 @@ export default class BenchmarkController {
     if (!benchmarkId) {
       return response.status(400).send({
         success: false,
-        error: 'benchmark_id is required',
+        error: t('benchmark.idRequired'),
       })
     }
 
@@ -206,7 +207,7 @@ export default class BenchmarkController {
     if (!result) {
       return response.status(404).send({
         success: false,
-        error: 'Benchmark result not found',
+        error: t('benchmark.resultNotFound'),
       })
     }
 
@@ -216,7 +217,7 @@ export default class BenchmarkController {
       if (!tagPattern.test(builderTag)) {
         return response.status(400).send({
           success: false,
-          error: 'Invalid builder tag format. Expected: Word-Word-0000',
+          error: t('benchmark.invalidBuilderTag'),
         })
       }
     }

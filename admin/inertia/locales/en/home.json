@@ -1,0 +1,38 @@
+{
+  "logoAlt": "Project N.O.M.A.D. logo",
+  "updateAvailable": "An update is available for Project N.O.M.A.D.!",
+  "goToSettings": "Go to Settings",
+  "startHere": "Start here!",
+  "poweredBy": "Powered by {{name}}",
+  "accessApp": "Access the {{name}} application",
+  "tiles": {
+    "maps": {
+      "label": "Maps",
+      "description": "View offline maps"
+    },
+    "easySetup": {
+      "label": "Easy Setup",
+      "description": "Not sure where to start? Use the setup wizard to quickly configure your N.O.M.A.D.!"
+    },
+    "installApps": {
+      "label": "Install Apps",
+      "description": "Not seeing your favorite app? Install it here!"
+    },
+    "docs": {
+      "label": "Docs",
+      "description": "Read Project N.O.M.A.D. manuals and guides"
+    },
+    "settings": {
+      "label": "Settings",
+      "description": "Configure your N.O.M.A.D. settings"
+    }
+  },
+  "about": {
+    "hello": "Hello from About!"
+  },
+  "errors": {
+    "notFoundTitle": "Page not found",
+    "notFoundMessage": "This page does not exist.",
+    "serverErrorTitle": "Server Error"
+  }
+}

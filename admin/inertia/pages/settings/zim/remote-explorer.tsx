@@ -31,6 +31,9 @@ import type { CategoryWithStatus, SpecTier } from '../../../../types/collections
 import useDownloads from '~/hooks/useDownloads'
 import ActiveDownloads from '~/components/ActiveDownloads'
 import { SERVICE_NAMES } from '../../../../constants/service_names'
+import { Trans, useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
+import { currentLocale } from '~/lib/i18n'
 
 const CURATED_CATEGORIES_KEY = 'curated-categories'
 const WIKIPEDIA_STATE_KEY = 'wikipedia-state'
@@ -43,7 +46,8 @@ const ALL_LANGUAGES = 'all'
 const PAGE_SIZE = 24
 const FLASH_DURATION_MS = 1800
 
-// Readable names for the Kiwix catalog categories
+// Readable names for the Kiwix catalog categories (brand names stay as-is; the rest are translated
+// through CATEGORY_LABEL_KEYS at render time)
 const CATEGORY_LABELS: Record<string, string> = {
   wikipedia: 'Wikipedia',
   wiktionary: 'Wiktionary',
@@ -54,31 +58,33 @@ const CATEGORY_LABELS: Record<string, string> = {
   wikivoyage: 'Wikivoyage',
   wikinews: 'Wikinews',
   vikidia: 'Vikidia',
-  ted: 'TED talks',
   stack_exchange: 'Stack Exchange',
   gutenberg: 'Project Gutenberg',
-  phet: 'PhET simulations',
   iFixit: 'iFixit',
   devdocs: 'DevDocs',
   freecodecamp: 'freeCodeCamp',
-  mooc: 'Online courses',
   psiram: 'Psiram',
-  other: 'Other',
+}
+const CATEGORY_LABEL_KEYS: Record<string, string> = {
+  ted: 'explorer.categories.ted',
+  phet: 'explorer.categories.phet',
+  mooc: 'explorer.categories.mooc',
+  other: 'explorer.categories.other',
 }
 // Kiwix "flavours" of the same content, shown as a badge so near-identical rows can be told apart
-const FLAVOUR_LABELS: Record<string, { label: string; hint: string }> = {
-  mini: { label: 'Compact', hint: 'Only the introduction of each article, no images' },
-  nopic: { label: 'No images', hint: 'Full articles without images' },
-  maxi: { label: 'Full', hint: 'Full articles with images' },
-}
+// (label and hint are translated at render: explorer.flavours.<flavour>.label / .hint)
+const FLAVOURS = new Set(['mini', 'nopic', 'maxi'])
 
 const SELECT_CLASSES =
   'block rounded-md bg-white px-3 py-2 text-base text-gray-900 border border-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-primary sm:text-sm/6'
 
-const categoryLabel = (name: string) =>
-  CATEGORY_LABELS[name] ?? name.charAt(0).toUpperCase() + name.slice(1).replace(/_/g, ' ')
+const categoryLabel = (name: string, t: TFunction) =>
+  CATEGORY_LABEL_KEYS[name]
+    ? t(CATEGORY_LABEL_KEYS[name])
+    : (CATEGORY_LABELS[name] ?? name.charAt(0).toUpperCase() + name.slice(1).replace(/_/g, ' '))
 
 export default function ZimRemoteExplorer() {
+  const { t } = useTranslation('content')
   const queryClient = useQueryClient()
   const tableParentRef = useRef<HTMLDivElement>(null)
 
@@ -244,7 +250,7 @@ export default function ZimRemoteExplorer() {
     if (flatData.length <= from) return
 
     setFlashRange({ from, to: flatData.length })
-    setLoadedNotice(`Loaded ${flatData.length - from} more items`)
+    setLoadedNotice(t('explorer.loadedMore', { count: flatData.length - from }))
 
     // Bring the first new row into view inside the table box (it matters for "Load more",
     // where the new rows land below the visible area)
@@ -301,22 +307,24 @@ export default function ZimRemoteExplorer() {
   async function confirmDownload(record: RemoteZimFileEntry) {
     openModal(
       <StyledModal
-        title="Confirm Download?"
+        title={t('explorer.confirmDownload.title')}
         onConfirm={() => {
           downloadFile(record)
           closeAllModals()
         }}
         onCancel={closeAllModals}
         open={true}
-        confirmText="Download"
-        cancelText="Cancel"
+        confirmText={t('actions.download', { ns: 'common' })}
+        cancelText={t('actions.cancel', { ns: 'common' })}
         confirmVariant="primary"
       >
         <p className="text-gray-700">
-          Are you sure you want to download{' '}
-          <strong>{record.title}</strong>? It may take some time for it
-          to be available depending on the file size and your internet connection. The Kiwix
-          application will be restarted after the download is complete.
+          <Trans
+            t={t}
+            i18nKey="explorer.confirmDownload.body"
+            values={{ title: record.title }}
+            components={{ strong: <strong /> }}
+          />
         </p>
       </StyledModal>,
       'confirm-download-file-modal'
@@ -349,7 +357,10 @@ export default function ZimRemoteExplorer() {
       await api.downloadCategoryTier(category.slug, tier.slug)
 
       addNotification({
-        message: `Started downloading "${category.name} - ${tier.name}"`,
+        message: t('explorer.notifications.tierDownloadStarted', {
+          category: category.name,
+          tier: tier.name,
+        }),
         type: 'success',
       })
       invalidateDownloads()
@@ -359,7 +370,7 @@ export default function ZimRemoteExplorer() {
     } catch (error) {
       console.error('Error downloading tier resources:', error)
       addNotification({
-        message: 'An error occurred while starting downloads.',
+        message: t('explorer.notifications.tierDownloadError'),
         type: 'error',
       })
     }
@@ -386,8 +397,8 @@ export default function ZimRemoteExplorer() {
         addNotification({
           message:
             selectedWikipedia === 'none'
-              ? 'Wikipedia removed successfully'
-              : 'Wikipedia download started',
+              ? t('explorer.notifications.wikipediaRemoved')
+              : t('explorer.notifications.wikipediaDownloadStarted'),
           type: 'success',
         })
         invalidateDownloads()
@@ -395,14 +406,14 @@ export default function ZimRemoteExplorer() {
         setSelectedWikipedia(null)
       } else {
         addNotification({
-          message: result?.message || 'Failed to change Wikipedia selection',
+          message: result?.message || t('explorer.notifications.wikipediaChangeFailed'),
           type: 'error',
         })
       }
     } catch (error) {
       console.error('Error selecting Wikipedia:', error)
       addNotification({
-        message: 'An error occurred while changing Wikipedia selection',
+        message: t('explorer.notifications.wikipediaChangeError'),
         type: 'error',
       })
     } finally {
@@ -414,7 +425,7 @@ export default function ZimRemoteExplorer() {
     mutationFn: () => api.refreshManifests(),
     onSuccess: () => {
       addNotification({
-        message: 'Successfully refreshed content collections.',
+        message: t('explorer.notifications.collectionsRefreshed'),
         type: 'success',
       })
       queryClient.invalidateQueries({ queryKey: [CURATED_CATEGORIES_KEY] })
@@ -424,18 +435,18 @@ export default function ZimRemoteExplorer() {
 
   return (
     <SettingsLayout>
-      <Head title="Content Explorer | Project N.O.M.A.D." />
+      <Head title={t('explorer.pageTitle')} />
       <div className="xl:pl-72 w-full">
         <main className="px-12 py-6">
           <div className="flex justify-between items-center">
             <div className="flex flex-col">
-              <h1 className="text-4xl font-semibold mb-2">Content Explorer</h1>
-              <p className="text-gray-500">Browse and download content for offline reading!</p>
+              <h1 className="text-4xl font-semibold mb-2">{t('explorer.title')}</h1>
+              <p className="text-gray-500">{t('explorer.subtitle')}</p>
             </div>
           </div>
           {!isOnline && (
             <Alert
-              title="No internet connection. You may not be able to download files."
+              title={t('explorer.noInternet')}
               message=""
               type="warning"
               variant="solid"
@@ -444,20 +455,20 @@ export default function ZimRemoteExplorer() {
           )}
           {!isInstalled && (
             <Alert
-              title="The Kiwix application is not installed. Please install it to view downloaded content files."
+              title={t('explorer.kiwixNotInstalled')}
               type="warning"
               variant="solid"
               className="!mt-6"
             />
           )}
           <div className="mt-8 mb-6 flex items-center justify-between">
-            <StyledSectionHeader title="Curated Content" className="!mb-0" />
+            <StyledSectionHeader title={t('explorer.curatedContent')} className="!mb-0" />
             <StyledButton
               onClick={() => refreshManifests.mutate()}
               disabled={refreshManifests.isPending || !isOnline}
               icon="IconRefresh"
             >
-              Force Refresh Collections
+              {t('explorer.forceRefresh')}
             </StyledButton>
           </div>
           
@@ -489,8 +500,8 @@ export default function ZimRemoteExplorer() {
               <IconBooks className="w-6 h-6 text-gray-700" />
             </div>
             <div>
-              <h3 className="text-xl font-semibold text-gray-900">Additional Content</h3>
-              <p className="text-sm text-gray-500">Curated collections for offline reference</p>
+              <h3 className="text-xl font-semibold text-gray-900">{t('explorer.additionalContent')}</h3>
+              <p className="text-sm text-gray-500">{t('explorer.additionalContentSubtitle')}</p>
             </div>
           </div>
           {categories && categories.length > 0 ? (
@@ -516,14 +527,14 @@ export default function ZimRemoteExplorer() {
               />
             </>
           ) : (
-            <p className="text-gray-500 mt-4">No curated content categories available.</p>
+            <p className="text-gray-500 mt-4">{t('explorer.noCuratedCategories')}</p>
           )}
-          <StyledSectionHeader title="Browse the Kiwix Library" className="mt-12 mb-4" />
+          <StyledSectionHeader title={t('explorer.browseLibrary')} className="mt-12 mb-4" />
           <div className="flex flex-wrap justify-start items-end gap-4 mt-4">
             <Input
               name="search"
               label=""
-              placeholder="Search available ZIM files..."
+              placeholder={t('explorer.searchPlaceholder')}
               value={queryUI}
               onChange={(e) => {
                 setQueryUI(e.target.value)
@@ -535,7 +546,7 @@ export default function ZimRemoteExplorer() {
             <div className="flex items-center gap-2">
               <IconLanguage className="w-5 h-5 text-gray-400" aria-hidden="true" />
               <label htmlFor="kiwix-language" className="sr-only">
-                Content language
+                {t('explorer.languageLabel')}
               </label>
               <select
                 id="kiwix-language"
@@ -543,7 +554,7 @@ export default function ZimRemoteExplorer() {
                 onChange={(e) => handleLanguageChange(e.target.value)}
                 className={SELECT_CLASSES}
               >
-                <option value={ALL_LANGUAGES}>All languages</option>
+                <option value={ALL_LANGUAGES}>{t('explorer.allLanguages')}</option>
                 {/* Keep the saved choice selectable while the list loads or if the catalog is unreachable */}
                 {!languages?.some((l) => l.code === language) && language !== ALL_LANGUAGES && (
                   <option value={language}>{language}</option>
@@ -558,7 +569,7 @@ export default function ZimRemoteExplorer() {
             <div className="flex items-center gap-2">
               <IconCategory className="w-5 h-5 text-gray-400" aria-hidden="true" />
               <label htmlFor="kiwix-category" className="sr-only">
-                Content category
+                {t('explorer.categoryLabel')}
               </label>
               <select
                 id="kiwix-category"
@@ -566,13 +577,13 @@ export default function ZimRemoteExplorer() {
                 onChange={(e) => setCategory(e.target.value)}
                 className={SELECT_CLASSES}
               >
-                <option value="">All categories</option>
+                <option value="">{t('explorer.allCategories')}</option>
                 {category && !remoteCategories?.some((c) => c.name === category) && (
-                  <option value={category}>{categoryLabel(category)}</option>
+                  <option value={category}>{categoryLabel(category, t)}</option>
                 )}
                 {remoteCategories?.map((c) => (
                   <option key={c.name} value={c.name}>
-                    {categoryLabel(c.name)} ({c.count})
+                    {categoryLabel(c.name, t)} ({c.count})
                   </option>
                 ))}
               </select>
@@ -585,20 +596,21 @@ export default function ZimRemoteExplorer() {
                   onChange={(e) => handleExclusiveChange(e.target.checked)}
                   className="h-4 w-4 rounded border-gray-400 accent-desert-green"
                 />
-                Only {selectedLanguageName}
-                <span className="text-gray-400">(hide multilingual collections)</span>
+                {t('explorer.onlyLanguage', { language: selectedLanguageName })}
+                <span className="text-gray-400">{t('explorer.hideMultilingual')}</span>
               </label>
             )}
           </div>
           <div className="mt-3 text-sm text-gray-500" aria-live="polite">
             {isLoading ? (
-              'Loading catalog…'
+              t('explorer.loadingCatalog')
             ) : (
-              <>
-                Showing <strong className="text-gray-700">{flatData.length}</strong> of{' '}
-                <strong className="text-gray-700">{totalCount}</strong>
-                {hasMore && ' — scroll the list or use "Load more" below'}
-              </>
+              <Trans
+                t={t}
+                i18nKey={hasMore ? 'explorer.showingWithMore' : 'explorer.showing'}
+                values={{ shown: flatData.length, total: totalCount }}
+                components={{ strong: <strong className="text-gray-700" /> }}
+              />
             )}
           </div>
           <StyledTable<RemoteZimFileEntry & { actions?: any }>
@@ -612,7 +624,7 @@ export default function ZimRemoteExplorer() {
             })}
             ref={tableParentRef}
             loading={isLoading}
-            noDataText="No content matches these filters"
+            noDataText={t('explorer.noResults')}
             rowClassName={(_record, index) =>
               flashRange && index >= flashRange.from && index < flashRange.to
                 ? 'animate-row-flash motion-reduce:animate-none'
@@ -621,9 +633,15 @@ export default function ZimRemoteExplorer() {
             columns={[
               {
                 accessor: 'title',
+                title: t('explorer.columns.title'),
                 render(record) {
                   const isMultilingual = record.languages.length > 1
-                  const flavour = FLAVOUR_LABELS[record.flavour]
+                  const flavour = FLAVOURS.has(record.flavour)
+                    ? {
+                        label: t(`explorer.flavours.${record.flavour}.label`),
+                        hint: t(`explorer.flavours.${record.flavour}.hint`),
+                      }
+                    : undefined
                   return (
                     <span className="flex items-center gap-2">
                       <span className="truncate">{record.title}</span>
@@ -640,7 +658,7 @@ export default function ZimRemoteExplorer() {
                           className="shrink-0 rounded-full bg-desert-stone-lighter/40 px-2 py-0.5 text-xs font-medium text-desert-stone-dark"
                           title={record.languages.map((code) => languageNames.get(code) ?? code).join(', ')}
                         >
-                          Multilingual · {record.languages.length}
+                          {t('explorer.multilingual', { count: record.languages.length })}
                         </span>
                       )}
                     </span>
@@ -649,27 +667,31 @@ export default function ZimRemoteExplorer() {
               },
               {
                 accessor: 'author',
+                title: t('explorer.columns.author'),
               },
               {
                 accessor: 'summary',
+                title: t('explorer.columns.summary'),
               },
               {
                 accessor: 'updated',
+                title: t('explorer.columns.updated'),
                 render(record) {
-                  return new Intl.DateTimeFormat('en-US', {
+                  return new Intl.DateTimeFormat(currentLocale(), {
                     dateStyle: 'medium',
                   }).format(new Date(record.updated))
                 },
               },
               {
                 accessor: 'size_bytes',
-                title: 'Size',
+                title: t('explorer.columns.size'),
                 render(record) {
                   return formatBytes(record.size_bytes)
                 },
               },
               {
                 accessor: 'actions',
+                title: t('explorer.columns.actions'),
                 render(record) {
                   return (
                     <div className="flex space-x-2">
@@ -679,7 +701,7 @@ export default function ZimRemoteExplorer() {
                           confirmDownload(record)
                         }}
                       >
-                        Download
+                        {t('actions.download', { ns: 'common' })}
                       </StyledButton>
                     </div>
                   )
@@ -704,14 +726,14 @@ export default function ZimRemoteExplorer() {
                   className="h-4 w-4 animate-spin rounded-full border-2 border-desert-green border-t-transparent"
                   aria-hidden="true"
                 />
-                Loading {nextBatchSize} more items…
+                {t('explorer.loadingMore', { count: nextBatchSize })}
               </div>
             ) : hasMore ? (
               <StyledButton onClick={loadMore} icon="IconChevronDown" disabled={isFetching}>
-                Load more ({nextBatchSize})
+                {t('explorer.loadMore', { count: nextBatchSize })}
               </StyledButton>
             ) : (
-              <span className="text-sm text-gray-500">{flatData.length > 0 ? 'End of list' : ''}</span>
+              <span className="text-sm text-gray-500">{flatData.length > 0 ? t('explorer.endOfList') : ''}</span>
             )}
             <span className="sr-only">{loadedNotice}</span>
           </div>

@@ -1,0 +1,160 @@
+{
+  "pageTitle": "System Benchmark",
+  "title": "System Benchmark",
+  "subtitle": "Measure your server's performance and compare with the NOMAD community",
+  "notAvailable": "N/A",
+  "types": {
+    "full": "Full",
+    "system": "System",
+    "ai": "AI"
+  },
+  "progress": {
+    "startingMessage": "Starting benchmark... This takes 2-5 minutes.",
+    "startingStage": "Starting",
+    "completedMessage": "Benchmark completed!",
+    "completedStage": "Complete",
+    "failedMessage": "Benchmark failed",
+    "errorStage": "Error"
+  },
+  "stages": {
+    "detectingHardware": {
+      "message": "Detecting system hardware...",
+      "label": "Detecting Hardware"
+    },
+    "runningCpu": {
+      "message": "Running CPU benchmark (30s)...",
+      "label": "CPU Benchmark"
+    },
+    "runningMemory": {
+      "message": "Running memory benchmark...",
+      "label": "Memory Benchmark"
+    },
+    "runningDiskRead": {
+      "message": "Running disk read benchmark (30s)...",
+      "label": "Disk Read Test"
+    },
+    "runningDiskWrite": {
+      "message": "Running disk write benchmark (30s)...",
+      "label": "Disk Write Test"
+    },
+    "downloadingAiModel": {
+      "message": "Downloading AI benchmark model (first run only)...",
+      "label": "Downloading AI Model"
+    },
+    "runningAi": {
+      "message": "Running AI inference benchmark...",
+      "label": "AI Inference Test"
+    },
+    "calculatingScore": {
+      "message": "Calculating NOMAD score...",
+      "label": "Calculating Score"
+    }
+  },
+  "errors": {
+    "updateBuilderTag": "Failed to update builder tag",
+    "submit": "Failed to submit benchmark",
+    "alreadySubmitted": "A benchmark for this system with the same or higher score has already been submitted."
+  },
+  "run": {
+    "title": "Run Benchmark",
+    "running": "Running benchmark...",
+    "failedTitle": "Benchmark Failed",
+    "aiRequiredTitle": "{{name}} Required",
+    "aiRequiredMessage": "Full benchmark requires {{name}} to be installed. Install it to measure your complete NOMAD capability and share results with the community.",
+    "goToApps": "Go to Apps to install {{name}} →",
+    "description": "Run a benchmark to measure your system's CPU, memory, disk, and AI inference performance. The benchmark takes approximately 2-5 minutes to complete.",
+    "full": "Run Full Benchmark",
+    "systemOnly": "System Only",
+    "aiOnly": "AI Only",
+    "aiMustBeInstalled": "{{name}} must be installed to run AI benchmark",
+    "aiNotInstalledNote": "<note>Note:</note> {{name}} is not installed. <link>Install it</link> to run full benchmarks and share results with the community."
+  },
+  "score": {
+    "title": "NOMAD Score",
+    "outOf100": "out of 100",
+    "description": "Your NOMAD Score is a weighted composite of all benchmark results."
+  },
+  "share": {
+    "title": "Share with Community",
+    "description": "Share your benchmark on the community leaderboard. Choose a Builder Tag to claim your spot, or share anonymously.",
+    "yourBuilderTag": "Your Builder Tag",
+    "anonymously": "Share anonymously (no Builder Tag shown on leaderboard)",
+    "submitting": "Submitting...",
+    "button": "Share with Community",
+    "failedTitle": "Submission Failed",
+    "partialTitle": "Partial Benchmark",
+    "partialMessage": "This {{type}} benchmark cannot be shared with the community. Run a Full Benchmark with {{name}} installed to share your results.",
+    "sharedTitle": "Shared with Community",
+    "sharedMessage": "Your benchmark has been submitted to the community leaderboard. Thanks for contributing!",
+    "viewLeaderboard": "View the leaderboard →"
+  },
+  "performance": {
+    "title": "System Performance",
+    "cpu": "CPU",
+    "memory": "Memory",
+    "diskRead": "Disk Read",
+    "diskWrite": "Disk Write"
+  },
+  "ai": {
+    "title": "AI Performance",
+    "score": "AI Score",
+    "tokensPerSecond": "Tokens per Second",
+    "tokensPerSecondTooltip": "How fast the AI generates text. Higher is better. 30+ tokens/sec feels responsive, 60+ feels instant.",
+    "timeToFirstToken": "Time to First Token",
+    "timeToFirstTokenTooltip": "How quickly the AI starts responding after you send a message. Lower is better. Under 500ms feels instant.",
+    "noDataTitle": "No AI Benchmark Data",
+    "noDataMessage": "Run a Full Benchmark or AI Only benchmark to measure AI inference performance."
+  },
+  "hardware": {
+    "title": "Hardware Information",
+    "processor": "Processor",
+    "model": "Model",
+    "cores": "Cores",
+    "threads": "Threads",
+    "system": "System",
+    "ram": "RAM",
+    "diskType": "Disk Type",
+    "gpu": "GPU",
+    "notDetected": "Not detected"
+  },
+  "details": {
+    "title": "Benchmark Details",
+    "benchmarkId": "Benchmark ID",
+    "type": "Type",
+    "date": "Date",
+    "rawScores": "Raw Scores",
+    "cpuScore": "CPU Score",
+    "memoryScore": "Memory Score",
+    "diskReadScore": "Disk Read Score",
+    "diskWriteScore": "Disk Write Score",
+    "aiTokensPerSec": "AI Tokens/sec",
+    "aiTimeToFirstToken": "AI Time to First Token",
+    "info": "Benchmark Info",
+    "fullBenchmarkId": "Full Benchmark ID",
+    "benchmarkType": "Benchmark Type",
+    "runDate": "Run Date",
+    "builderTag": "Builder Tag",
+    "notSet": "Not set",
+    "aiModelUsed": "AI Model Used",
+    "submittedToRepository": "Submitted to Repository",
+    "repositoryId": "Repository ID"
+  },
+  "history": {
+    "title": "Benchmark History",
+    "recorded_one": "{{count}} benchmark recorded",
+    "recorded_other": "{{count}} benchmarks recorded",
+    "date": "Date",
+    "type": "Type",
+    "score": "Score",
+    "builderTag": "Builder Tag",
+    "shared": "Shared"
+  },
+  "empty": {
+    "title": "No Benchmark Results",
+    "message": "Run your first benchmark to see your server's performance scores."
+  },
+  "builderTag": {
+    "randomize": "Randomize",
+    "yourTag": "Your Builder Tag:"
+  }
+}

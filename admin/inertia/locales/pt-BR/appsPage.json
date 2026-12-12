@@ -1,0 +1,85 @@
+{
+  "pageTitle": "Configurações de apps",
+  "heading": "Apps",
+  "subtitle": "Gerencie os aplicativos disponíveis na sua instância do Project N.O.M.A.D. A verificação noturna de atualizações detecta automaticamente quando há novas versões desses apps.",
+  "checkForUpdates": "Verificar atualizações",
+  "unknownError": "Erro desconhecido",
+  "columns": {
+    "name": "Nome",
+    "location": "Endereço",
+    "installed": "Instalado",
+    "version": "Versão",
+    "actions": "Ações"
+  },
+  "buttons": {
+    "forceReinstall": "Forçar reinstalação"
+  },
+  "errors": {
+    "noInternetCheckUpdates": "É preciso ter conexão com a internet para verificar atualizações.",
+    "dispatchUpdateCheck": "Falha ao iniciar a verificação de atualizações",
+    "checkUpdatesFailed": "Falha ao verificar atualizações: {{error}}",
+    "noInternetInstall": "É preciso ter conexão com a internet para instalar serviços.",
+    "installInternal": "Ocorreu um erro interno ao tentar instalar o serviço.",
+    "installFailed": "Falha ao instalar o serviço: {{error}}",
+    "affectInternal": "Ocorreu um erro interno ao tentar alterar o estado do serviço.",
+    "startFailed": "Falha ao iniciar o serviço: {{error}}",
+    "stopFailed": "Falha ao parar o serviço: {{error}}",
+    "restartFailed": "Falha ao reiniciar o serviço: {{error}}",
+    "forceReinstallInternal": "Ocorreu um erro interno ao tentar forçar a reinstalação do serviço.",
+    "forceReinstallFailed": "Falha ao forçar a reinstalação do serviço: {{error}}",
+    "updateFailedGeneric": "Falha na atualização",
+    "updateFailed": "Falha ao atualizar o serviço: {{error}}"
+  },
+  "installModal": {
+    "title": "Instalar serviço?",
+    "body": "Tem certeza de que deseja instalar {{name}}? Isso vai iniciar o serviço e deixá-lo disponível na sua instância do Project N.O.M.A.D. Pode levar algum tempo para concluir."
+  },
+  "forceReinstallModal": {
+    "title": "Forçar reinstalação?",
+    "body": "Tem certeza de que deseja forçar a reinstalação de {{name}}? Isso vai <strong>APAGAR TODOS OS DADOS</strong> deste serviço e não pode ser desfeito. Faça isso apenas se o serviço estiver com defeito e outras tentativas de solução tiverem falhado."
+  },
+  "affectModal": {
+    "startTitle": "Iniciar serviço?",
+    "stopTitle": "Parar serviço?",
+    "restartTitle": "Reiniciar serviço?",
+    "startBody": "Tem certeza de que deseja iniciar {{name}}?",
+    "stopBody": "Tem certeza de que deseja parar {{name}}?",
+    "restartBody": "Tem certeza de que deseja reiniciar {{name}}?"
+  },
+  "updateModal": {
+    "title": "Atualizar serviço",
+    "body": "Atualizar <strong>{{name}}</strong> de <code>{{from}}</code> para <code>{{to}}</code>?",
+    "dataPreserved": "Seus dados e configurações serão mantidos durante a atualização.",
+    "viewReleaseNotes": "Ver notas da versão",
+    "showVersions": "Mostrar versões disponíveis",
+    "hideVersions": "Ocultar versões disponíveis",
+    "loadingVersions": "Carregando versões...",
+    "noVersions": "Nenhuma outra versão disponível",
+    "latest": "Mais recente",
+    "releaseNotes": "Notas da versão",
+    "majorWarning": "Não é recomendado atualizar para uma nova versão principal (ex.: 1.8.2 → 2.0.0) sem antes confirmar a compatibilidade com a sua configuração atual. Sempre leia as notas da versão e, se possível, teste num ambiente de homologação.",
+    "loadVersionsFailed": "Falha ao carregar as versões disponíveis"
+  },
+  "activity": {
+    "heading": "Atividade de instalação",
+    "types": {
+      "initializing": "Inicializando",
+      "pulling": "Baixando imagem",
+      "pulled": "Imagem baixada",
+      "creating": "Criando",
+      "created": "Criado",
+      "preinstall": "Pré-instalação",
+      "preinstallComplete": "Pré-instalação concluída",
+      "starting": "Iniciando",
+      "started": "Iniciado",
+      "finalizing": "Finalizando",
+      "completed": "Concluído",
+      "updatePulling": "Atualização: baixando imagem",
+      "updateStopping": "Atualização: parando",
+      "updateCreating": "Atualização: criando",
+      "updateStarting": "Atualização: iniciando",
+      "updateComplete": "Atualização concluída",
+      "updateRollback": "Atualização revertida"
+    }
+  }
+}

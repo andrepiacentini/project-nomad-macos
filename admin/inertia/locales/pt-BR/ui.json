@@ -1,0 +1,51 @@
+{
+  "table": {
+    "noData": "Nenhum registro encontrado",
+    "expandRow": "Expandir linha",
+    "collapseRow": "Recolher linha"
+  },
+  "alert": {
+    "dismiss": "Fechar alerta"
+  },
+  "tooltip": {
+    "moreInfo": "Mais informações"
+  },
+  "progress": {
+    "complete": "Download concluído",
+    "speed": "Velocidade estimada: {{speed}}"
+  },
+  "logo": {
+    "alt": "Logo do Project N.O.M.A.D."
+  },
+  "errors": {
+    "internal": "Ocorreu um erro interno. Tente novamente ou verifique o console para mais detalhes."
+  },
+  "units": {
+    "bytes": "bytes"
+  },
+  "fileUploader": {
+    "dashboardTitle": "Área de envio de arquivos",
+    "dropPasteFiles": "Solte os arquivos aqui ou %{browseFiles}",
+    "browseFiles": "procure no computador",
+    "dropHint": "Solte seus arquivos aqui",
+    "myDevice": "Meu dispositivo",
+    "addMore": "Adicionar mais",
+    "addMoreFiles": "Adicionar mais arquivos",
+    "addingMoreFiles": "Adicionando mais arquivos",
+    "removeFile": "Remover arquivo",
+    "back": "Voltar",
+    "cancel": "Cancelar",
+    "done": "Concluído",
+    "save": "Salvar",
+    "xFilesSelectedOne": "%{smart_count} arquivo selecionado",
+    "xFilesSelectedOther": "%{smart_count} arquivos selecionados",
+    "youCanOnlyUploadXOne": "Você só pode enviar %{smart_count} arquivo",
+    "youCanOnlyUploadXOther": "Você só pode enviar %{smart_count} arquivos",
+    "youHaveToAtLeastSelectXOne": "Selecione pelo menos %{smart_count} arquivo",
+    "youHaveToAtLeastSelectXOther": "Selecione pelo menos %{smart_count} arquivos",
+    "exceedsSize": "%{file} excede o tamanho máximo permitido de %{size}",
+    "youCanOnlyUploadFileTypes": "Você só pode enviar: %{types}",
+    "noMoreFilesAllowed": "Não é possível adicionar mais arquivos",
+    "noDuplicates": "Não é possível adicionar o arquivo duplicado '%{fileName}', ele já existe"
+  }
+}

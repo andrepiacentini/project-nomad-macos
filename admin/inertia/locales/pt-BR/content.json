@@ -1,0 +1,104 @@
+{
+  "explorer": {
+    "pageTitle": "Explorador de conteúdo | Project N.O.M.A.D.",
+    "title": "Explorador de conteúdo",
+    "subtitle": "Navegue e baixe conteúdo para ler offline!",
+    "noInternet": "Sem conexão com a internet. Talvez não seja possível baixar arquivos.",
+    "kiwixNotInstalled": "O aplicativo Kiwix não está instalado. Instale-o para ver os arquivos de conteúdo baixados.",
+    "curatedContent": "Conteúdo selecionado",
+    "forceRefresh": "Forçar atualização das coleções",
+    "additionalContent": "Conteúdo adicional",
+    "additionalContentSubtitle": "Coleções selecionadas para consulta offline",
+    "noCuratedCategories": "Nenhuma categoria de conteúdo selecionado disponível.",
+    "browseLibrary": "Navegue pela biblioteca do Kiwix",
+    "searchPlaceholder": "Buscar arquivos ZIM disponíveis...",
+    "languageLabel": "Idioma do conteúdo",
+    "allLanguages": "Todos os idiomas",
+    "categoryLabel": "Categoria do conteúdo",
+    "allCategories": "Todas as categorias",
+    "onlyLanguage": "Somente {{language}}",
+    "hideMultilingual": "(ocultar coleções multilíngues)",
+    "loadingCatalog": "Carregando catálogo…",
+    "showing": "Mostrando <strong>{{shown}}</strong> de <strong>{{total}}</strong>",
+    "showingWithMore": "Mostrando <strong>{{shown}}</strong> de <strong>{{total}}</strong> — role a lista ou use \"Carregar mais\" abaixo",
+    "noResults": "Nenhum conteúdo corresponde a estes filtros",
+    "multilingual": "Multilíngue · {{count}}",
+    "loadingMore_one": "Carregando mais {{count}} item…",
+    "loadingMore_other": "Carregando mais {{count}} itens…",
+    "loadedMore_one": "Mais {{count}} item carregado",
+    "loadedMore_other": "Mais {{count}} itens carregados",
+    "loadMore": "Carregar mais ({{count}})",
+    "endOfList": "Fim da lista",
+    "columns": {
+      "title": "Título",
+      "author": "Autor",
+      "summary": "Resumo",
+      "updated": "Atualizado em",
+      "size": "Tamanho",
+      "actions": "Ações"
+    },
+    "categories": {
+      "ted": "Palestras TED",
+      "phet": "Simulações PhET",
+      "mooc": "Cursos online",
+      "other": "Outros"
+    },
+    "flavours": {
+      "mini": {
+        "label": "Compacto",
+        "hint": "Somente a introdução de cada artigo, sem imagens"
+      },
+      "nopic": {
+        "label": "Sem imagens",
+        "hint": "Artigos completos sem imagens"
+      },
+      "maxi": {
+        "label": "Completo",
+        "hint": "Artigos completos com imagens"
+      }
+    },
+    "confirmDownload": {
+      "title": "Confirmar download?",
+      "body": "Tem certeza de que deseja baixar <strong>{{title}}</strong>? Pode levar algum tempo até ficar disponível, dependendo do tamanho do arquivo e da sua conexão com a internet. O aplicativo Kiwix será reiniciado quando o download terminar."
+    },
+    "notifications": {
+      "tierDownloadStarted": "Download de \"{{category}} - {{tier}}\" iniciado",
+      "tierDownloadError": "Ocorreu um erro ao iniciar os downloads.",
+      "wikipediaRemoved": "Wikipédia removida com sucesso",
+      "wikipediaDownloadStarted": "Download da Wikipédia iniciado",
+      "wikipediaChangeFailed": "Não foi possível alterar a seleção da Wikipédia",
+      "wikipediaChangeError": "Ocorreu um erro ao alterar a seleção da Wikipédia",
+      "collectionsRefreshed": "Coleções de conteúdo atualizadas com sucesso."
+    }
+  },
+  "manager": {
+    "pageTitle": "Gerenciador de conteúdo | Project N.O.M.A.D.",
+    "title": "Gerenciador de conteúdo",
+    "subtitle": "Gerencie seus arquivos de conteúdo armazenados.",
+    "kiwixNotInstalled": "O aplicativo Kiwix não está instalado. Instale-o para ver os arquivos ZIM baixados",
+    "columns": {
+      "title": "Título",
+      "summary": "Resumo",
+      "actions": "Ações"
+    },
+    "confirmDelete": {
+      "title": "Confirmar exclusão?",
+      "body": "Tem certeza de que deseja excluir {{name}}? Esta ação não pode ser desfeita."
+    }
+  },
+  "activeDownloads": {
+    "title": "Downloads ativos",
+    "empty": "Nenhum download ativo"
+  },
+  "embedJobs": {
+    "title": "Fila de processamento",
+    "empty": "Nenhum arquivo está sendo processado no momento"
+  },
+  "modelDownloads": {
+    "title": "Downloads de modelos ativos",
+    "empty": "Nenhum download de modelo ativo"
+  },
+  "docs": {
+    "title": "Documentação"
+  }
+}

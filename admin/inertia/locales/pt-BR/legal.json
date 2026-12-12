@@ -1,0 +1,51 @@
+{
+  "pageTitle": "Avisos legais | Project N.O.M.A.D.",
+  "title": "Avisos legais",
+  "license": {
+    "title": "Contrato de licença"
+  },
+  "thirdParty": {
+    "title": "Atribuição de software de terceiros",
+    "intro": "O Project N.O.M.A.D. integra os seguintes projetos de código aberto. Somos gratos aos seus desenvolvedores e comunidades:",
+    "projects": {
+      "kiwix": "Leitor offline da Wikipédia e de outros conteúdos",
+      "kolibri": "Plataforma de aprendizado offline da Learning Equality",
+      "ollama": "Ambiente local para executar grandes modelos de linguagem",
+      "cyberchef": "Kit de ferramentas de análise e codificação de dados do GCHQ",
+      "flatnotes": "Aplicativo de notas auto-hospedado",
+      "qdrant": "Mecanismo de busca vetorial para a base de conhecimento de IA"
+    }
+  },
+  "privacy": {
+    "title": "Declaração de privacidade",
+    "intro": "O Project N.O.M.A.D. foi criado tendo a privacidade como princípio fundamental:",
+    "zeroTelemetry": "<strong>Zero telemetria:</strong> o N.O.M.A.D. não coleta, transmite nem armazena dados de uso, análises ou telemetria.",
+    "localFirst": "<strong>Local em primeiro lugar:</strong> todos os seus dados, conteúdos baixados, conversas com a IA e notas permanecem no seu dispositivo.",
+    "noAccounts": "<strong>Sem necessidade de conta:</strong> por padrão, o N.O.M.A.D. funciona sem contas de usuário nem autenticação.",
+    "networkOptional": "<strong>Rede opcional:</strong> a conexão com a internet só é necessária para baixar conteúdo ou atualizações. Todos os recursos instalados funcionam totalmente offline."
+  },
+  "content": {
+    "title": "Isenção de responsabilidade sobre o conteúdo",
+    "p1": "O Project N.O.M.A.D. oferece ferramentas para baixar e acessar conteúdo de fontes de terceiros, incluindo Wikipédia, Wikibooks, referências médicas, plataformas educacionais e outros recursos disponíveis publicamente.",
+    "p2": "A Crosstalk Solutions, LLC não cria, controla, verifica nem garante a exatidão, a integridade ou a confiabilidade de qualquer conteúdo de terceiros. A inclusão de qualquer conteúdo não constitui endosso.",
+    "p3": "Os usuários são responsáveis por avaliar a adequação e a exatidão de qualquer conteúdo que baixarem e usarem."
+  },
+  "medical": {
+    "title": "Isenção de responsabilidade sobre informações médicas e de emergência",
+    "p1": "Parte do conteúdo disponível no N.O.M.A.D. inclui referências médicas, guias de primeiros socorros e informações de preparação para emergências. Esse conteúdo é fornecido apenas para fins informativos gerais.",
+    "notSubstitute": "Estas informações NÃO substituem orientação, diagnóstico ou tratamento médico profissional.",
+    "seekAdvice": "Sempre procure a orientação de profissionais de saúde qualificados em caso de dúvidas sobre condições médicas.",
+    "neverDisregard": "Nunca ignore a orientação médica profissional nem demore a buscá-la por causa de algo que você leu em um conteúdo offline.",
+    "emergency": "Em uma emergência médica, ligue imediatamente para os serviços de emergência, se estiverem disponíveis.",
+    "outdated": "As informações médicas podem ficar desatualizadas. Sempre que possível, confirme informações críticas em fontes profissionais atuais."
+  },
+  "storage": {
+    "title": "Armazenamento de dados",
+    "intro": "Todos os dados associados ao Project N.O.M.A.D. são armazenados localmente no seu dispositivo:",
+    "installDir": "Diretório de instalação:",
+    "downloadedContent": "Conteúdo baixado:",
+    "appData": "Dados dos aplicativos:",
+    "appDataValue": "Armazenados em volumes do Docker no seu sistema local",
+    "control": "Você mantém controle total sobre seus dados. Desinstalar o N.O.M.A.D. ou excluir esses diretórios removerá permanentemente todos os dados associados."
+  }
+}

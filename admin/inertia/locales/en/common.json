@@ -1,0 +1,78 @@
+{
+  "appName": "Project N.O.M.A.D.",
+  "commandCenter": "Command Center",
+  "commandCenterVersion": "Project N.O.M.A.D. Command Center v{{version}}",
+  "backToHome": "Back to Home",
+  "language": {
+    "label": "Interface language"
+  },
+  "actions": {
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "save": "Save",
+    "delete": "Delete",
+    "remove": "Remove",
+    "download": "Download",
+    "install": "Install",
+    "uninstall": "Uninstall",
+    "reinstall": "Reinstall",
+    "update": "Update",
+    "start": "Start",
+    "stop": "Stop",
+    "restart": "Restart",
+    "open": "Open",
+    "retry": "Retry",
+    "refresh": "Refresh",
+    "back": "Back",
+    "next": "Next",
+    "continue": "Continue",
+    "skip": "Skip",
+    "submit": "Submit",
+    "edit": "Edit",
+    "search": "Search",
+    "loadMore": "Load more",
+    "copy": "Copy",
+    "copied": "Copied",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "status": {
+    "loading": "Loading…",
+    "saving": "Saving…",
+    "installed": "Installed",
+    "notInstalled": "Not installed",
+    "installing": "Installing…",
+    "running": "Running",
+    "stopped": "Stopped",
+    "error": "Error",
+    "unknown": "Unknown",
+    "online": "Online",
+    "offline": "Offline",
+    "none": "None",
+    "enabled": "Enabled",
+    "disabled": "Disabled"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "noInternet": "No internet connection."
+  },
+  "nav": {
+    "settings": "Settings",
+    "apps": "Apps",
+    "benchmark": "Benchmark",
+    "contentExplorer": "Content Explorer",
+    "contentManager": "Content Manager",
+    "mapsManager": "Maps Manager",
+    "serviceLogs": "Service Logs & Metrics",
+    "checkForUpdates": "Check for Updates",
+    "system": "System",
+    "legalNotices": "Legal Notices",
+    "openSidebar": "Open sidebar",
+    "closeSidebar": "Close sidebar"
+  },
+  "units": {
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} items"
+  }
+}

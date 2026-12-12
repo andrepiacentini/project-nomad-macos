@@ -1,0 +1,38 @@
+{
+  "logoAlt": "Logotipo do Project N.O.M.A.D.",
+  "updateAvailable": "Há uma atualização disponível para o Project N.O.M.A.D.!",
+  "goToSettings": "Ir para as configurações",
+  "startHere": "Comece aqui!",
+  "poweredBy": "Com tecnologia {{name}}",
+  "accessApp": "Acessar o aplicativo {{name}}",
+  "tiles": {
+    "maps": {
+      "label": "Mapas",
+      "description": "Veja mapas offline"
+    },
+    "easySetup": {
+      "label": "Configuração fácil",
+      "description": "Não sabe por onde começar? Use o assistente de configuração para configurar rapidamente o seu N.O.M.A.D.!"
+    },
+    "installApps": {
+      "label": "Instalar apps",
+      "description": "Não encontrou seu app favorito? Instale-o aqui!"
+    },
+    "docs": {
+      "label": "Documentação",
+      "description": "Leia os manuais e guias do Project N.O.M.A.D."
+    },
+    "settings": {
+      "label": "Configurações",
+      "description": "Ajuste as configurações do seu N.O.M.A.D."
+    }
+  },
+  "about": {
+    "hello": "Olá da página Sobre!"
+  },
+  "errors": {
+    "notFoundTitle": "Página não encontrada",
+    "notFoundMessage": "Esta página não existe.",
+    "serverErrorTitle": "Erro no servidor"
+  }
+}

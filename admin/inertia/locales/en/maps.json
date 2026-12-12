@@ -1,0 +1,62 @@
+{
+  "manager": {
+    "pageTitle": "Maps Manager",
+    "title": "Maps Manager",
+    "subtitle": "Manage your stored map files and explore new regions!",
+    "baseAssetsMissing": "The base map assets have not been installed. Please download them first to enable map functionality.",
+    "downloadBaseAssets": "Download Base Assets",
+    "curatedRegions": "Curated Map Regions",
+    "forceRefresh": "Force Refresh Collections",
+    "noCollections": "No curated collections available.",
+    "storedFiles": "Stored Map Files",
+    "downloadCustom": "Download a Custom Map File",
+    "columns": {
+      "name": "Name",
+      "actions": "Actions"
+    },
+    "confirmDelete": {
+      "title": "Confirm Delete?",
+      "body": "Are you sure you want to delete {{name}}? This action cannot be undone."
+    },
+    "confirmDownload": {
+      "title": "Confirm Download?",
+      "body": "Are you sure you want to download <strong>{{name}}</strong>? It may take some time for it to be available depending on the file size and your internet connection."
+    },
+    "downloadModal": {
+      "title": "Download Map File",
+      "suggestedUrl": "e.g. {{url}}"
+    },
+    "notifications": {
+      "baseAssetsDownloaded": "Base map assets downloaded successfully.",
+      "baseAssetsError": "An error occurred while downloading the base map assets. Please try again.",
+      "collectionQueued": "Download for collection \"{{name}}\" has been queued.",
+      "downloadQueued": "Download has been queued.",
+      "alreadyDownloaded": "All resources in the collection \"{{name}}\" have already been downloaded.",
+      "collectionsRefreshed": "Successfully refreshed map collections."
+    }
+  },
+  "viewer": {
+    "pageTitle": "Maps",
+    "baseAssetsMissing": "The base map assets have not been installed. Please download them first to enable map functionality.",
+    "noRegions": "No map regions have been downloaded yet. Please download some regions to enable map functionality.",
+    "manageRegions": "Manage Map Regions",
+    "goToSettings": "Go to Map Settings"
+  },
+  "downloadUrlModal": {
+    "description": "Enter the URL of the map region file you wish to download. The URL must be publicly reachable and end with .pmtiles. A preflight check will be run to verify the file's availability, type, and approximate size.",
+    "placeholder": "Enter download URL...",
+    "running": "Running preflight check for URL: {{url}}",
+    "passed": "Preflight check passed. Filename: {{filename}}, Size: {{size}} MB",
+    "failed": "Preflight check failed: {{error}}",
+    "unknownError": "An unknown error occurred during the preflight check."
+  },
+  "controls": {
+    "map": "Map",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "resetBearing": "Reset bearing to north",
+    "enterFullscreen": "Enter fullscreen",
+    "exitFullscreen": "Exit fullscreen",
+    "toggleAttribution": "Toggle attribution"
+  }
+}

@@ -2,6 +2,7 @@ import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/re
 import StyledButton, { StyledButtonProps } from './StyledButton'
 import React from 'react'
 import classNames from '~/lib/classNames'
+import { useTranslation } from 'react-i18next'
 
 export type StyledModalProps = {
   onClose?: () => void
@@ -26,10 +27,10 @@ const StyledModal: React.FC<StyledModalProps> = ({
   title,
   open,
   onClose,
-  cancelText = 'Cancel',
+  cancelText: cancelTextProp,
   cancelIcon,
   cancelLoading = false,
-  confirmText = 'Confirm',
+  confirmText: confirmTextProp,
   confirmIcon,
   confirmVariant = 'action',
   confirmLoading = false,
@@ -38,6 +39,10 @@ const StyledModal: React.FC<StyledModalProps> = ({
   icon,
   large = false,
 }) => {
+  const { t } = useTranslation()
+  // Default labels apply only when the prop is omitted; an empty string still hides the button
+  const cancelText = cancelTextProp ?? t('actions.cancel', { ns: 'common' })
+  const confirmText = confirmTextProp ?? t('actions.confirm', { ns: 'common' })
   return (
     <Dialog
       open={open}

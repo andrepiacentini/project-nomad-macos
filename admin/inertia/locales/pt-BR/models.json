@@ -1,0 +1,49 @@
+{
+  "pageTitle": "Configurações de {{name}} | Project N.O.M.A.D.",
+  "intro": "Gerencie com facilidade as configurações e os modelos instalados de {{name}}. Recomendamos começar com modelos menores para ver como eles se saem no seu sistema antes de passar para os maiores.",
+  "notInstalled": "As dependências de {{name}} não estão instaladas. Instale-as para gerenciar os modelos de IA.",
+  "gpu": {
+    "title": "GPU inacessível",
+    "message": "Seu sistema tem uma GPU NVIDIA, mas {{name}} não consegue acessá-la. A IA está rodando só na CPU, o que é bem mais lento.",
+    "fixButton": "Corrigir: reinstalar {{name}}",
+    "reinstallTitle": "Reinstalar o Assistente de IA?",
+    "reinstallBody": "Isso vai recriar o contêiner de {{name}} com suporte a GPU ativado. Os modelos baixados serão preservados. O serviço ficará indisponível por alguns instantes durante a reinstalação.",
+    "reinstalling": "{{name}} está sendo reinstalado com suporte a GPU. Esta página será recarregada em instantes.",
+    "reinstallFailed": "Falha ao reinstalar: {{error}}",
+    "forceReinstallFailed": "A reinstalação forçada falhou"
+  },
+  "settings": {
+    "title": "Configurações",
+    "chatSuggestions": "Sugestões de chat",
+    "chatSuggestionsDescription": "Exibe sugestões de início de conversa geradas por IA na interface do chat",
+    "assistantName": "Nome do assistente",
+    "assistantNameHelp": "Dê ao seu assistente de IA um nome personalizado, que será usado na interface do chat e em outras áreas do aplicativo.",
+    "updated": "Configuração atualizada.",
+    "updateFailed": "Ocorreu um erro ao atualizar a configuração. Tente novamente."
+  },
+  "list": {
+    "title": "Modelos",
+    "searchPlaceholder": "Buscar modelos de linguagem...",
+    "refresh": "Atualizar modelos",
+    "refreshed": "Lista de modelos atualizada a partir do servidor remoto.",
+    "name": "Nome",
+    "estimatedPulls": "Downloads estimados",
+    "lastUpdated": "Última atualização",
+    "tag": "Tag",
+    "inputType": "Tipo de entrada",
+    "contextSize": "Tamanho do contexto",
+    "modelSize": "Tamanho do modelo",
+    "action": "Ação",
+    "notAvailable": "N/D"
+  },
+  "install": {
+    "started": "Download do modelo {{model}} iniciado. Pode levar algum tempo para concluir.",
+    "failed": "Ocorreu um erro ao instalar o modelo {{model}}. Tente novamente."
+  },
+  "delete": {
+    "title": "Excluir modelo?",
+    "body": "Tem certeza de que deseja excluir este modelo? Você precisará baixá-lo novamente se quiser usá-lo no futuro.",
+    "success": "Modelo excluído: {{model}}.",
+    "failed": "Ocorreu um erro ao excluir o modelo {{model}}. Tente novamente."
+  }
+}

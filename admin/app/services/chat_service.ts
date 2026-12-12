@@ -6,6 +6,7 @@ import { inject } from '@adonisjs/core'
 import { OllamaService } from './ollama_service.js'
 import { DEFAULT_QUERY_REWRITE_MODEL, SYSTEM_PROMPTS } from '../../constants/ollama.js'
 import { toTitleCase } from '../utils/misc.js'
+import { t } from '../utils/i18n.js'
 
 @inject()
 export class ChatService {
@@ -143,7 +144,7 @@ export class ChatService {
       logger.error(
         `[ChatService] Failed to create session: ${error instanceof Error ? error.message : error}`
       )
-      throw new Error('Failed to create chat session')
+      throw new Error(t('chat.createSessionFailed'))
     }
   }
 
@@ -172,7 +173,7 @@ export class ChatService {
           error instanceof Error ? error.message : error
         }`
       )
-      throw new Error('Failed to update chat session')
+      throw new Error(t('chat.updateSessionFailed'))
     }
   }
 
@@ -201,7 +202,7 @@ export class ChatService {
           error instanceof Error ? error.message : error
         }`
       )
-      throw new Error('Failed to add message')
+      throw new Error(t('chat.addMessageFailed'))
     }
   }
 
@@ -216,7 +217,7 @@ export class ChatService {
           error instanceof Error ? error.message : error
         }`
       )
-      throw new Error('Failed to delete chat session')
+      throw new Error(t('chat.deleteSessionFailed'))
     }
   }
 
@@ -276,14 +277,14 @@ export class ChatService {
   async deleteAllSessions() {
     try {
       await ChatSession.query().delete()
-      return { success: true, message: 'All chat sessions deleted' }
+      return { success: true, message: t('chat.allDeleted') }
     } catch (error) {
       logger.error(
         `[ChatService] Failed to delete all sessions: ${
           error instanceof Error ? error.message : error
         }`
       )
-      throw new Error('Failed to delete all chat sessions')
+      throw new Error(t('chat.deleteAllFailed'))
     }
   }
 }

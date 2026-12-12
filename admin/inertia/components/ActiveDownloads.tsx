@@ -2,6 +2,7 @@ import useDownloads, { useDownloadsProps } from '~/hooks/useDownloads'
 import HorizontalBarChart from './HorizontalBarChart'
 import { extractFileName } from '~/lib/util'
 import StyledSectionHeader from './StyledSectionHeader'
+import { useTranslation } from 'react-i18next'
 
 interface ActiveDownloadProps {
   filetype?: useDownloadsProps['filetype']
@@ -9,11 +10,12 @@ interface ActiveDownloadProps {
 }
 
 const ActiveDownloads = ({ filetype, withHeader = false }: ActiveDownloadProps) => {
+  const { t } = useTranslation('content')
   const { data: downloads } = useDownloads({ filetype })
 
   return (
     <>
-      {withHeader && <StyledSectionHeader title="Active Downloads" className="mt-12 mb-4" />}
+      {withHeader && <StyledSectionHeader title={t('activeDownloads.title')} className="mt-12 mb-4" />}
       <div className="space-y-4">
         {downloads && downloads.length > 0 ? (
           downloads.map((download) => (
@@ -32,7 +34,7 @@ const ActiveDownloads = ({ filetype, withHeader = false }: ActiveDownloadProps) 
             </div>
           ))
         ) : (
-          <p className="text-gray-500">No active downloads</p>
+          <p className="text-gray-500">{t('activeDownloads.empty')}</p>
         )}
       </div>
     </>

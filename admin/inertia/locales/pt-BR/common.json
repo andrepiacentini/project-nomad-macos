@@ -1,0 +1,78 @@
+{
+  "appName": "Project N.O.M.A.D.",
+  "commandCenter": "Central de Comando",
+  "commandCenterVersion": "Project N.O.M.A.D. Central de Comando v{{version}}",
+  "backToHome": "Voltar ao início",
+  "language": {
+    "label": "Idioma da interface"
+  },
+  "actions": {
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "close": "Fechar",
+    "save": "Salvar",
+    "delete": "Excluir",
+    "remove": "Remover",
+    "download": "Baixar",
+    "install": "Instalar",
+    "uninstall": "Desinstalar",
+    "reinstall": "Reinstalar",
+    "update": "Atualizar",
+    "start": "Iniciar",
+    "stop": "Parar",
+    "restart": "Reiniciar",
+    "open": "Abrir",
+    "retry": "Tentar novamente",
+    "refresh": "Atualizar",
+    "back": "Voltar",
+    "next": "Avançar",
+    "continue": "Continuar",
+    "skip": "Pular",
+    "submit": "Enviar",
+    "edit": "Editar",
+    "search": "Buscar",
+    "loadMore": "Carregar mais",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "yes": "Sim",
+    "no": "Não"
+  },
+  "status": {
+    "loading": "Carregando…",
+    "saving": "Salvando…",
+    "installed": "Instalado",
+    "notInstalled": "Não instalado",
+    "installing": "Instalando…",
+    "running": "Em execução",
+    "stopped": "Parado",
+    "error": "Erro",
+    "unknown": "Desconhecido",
+    "online": "Online",
+    "offline": "Offline",
+    "none": "Nenhum",
+    "enabled": "Ativado",
+    "disabled": "Desativado"
+  },
+  "errors": {
+    "generic": "Algo deu errado. Tente novamente.",
+    "noInternet": "Sem conexão com a internet."
+  },
+  "nav": {
+    "settings": "Configurações",
+    "apps": "Apps",
+    "benchmark": "Benchmark",
+    "contentExplorer": "Explorador de conteúdo",
+    "contentManager": "Gerenciador de conteúdo",
+    "mapsManager": "Gerenciador de mapas",
+    "serviceLogs": "Logs e métricas dos serviços",
+    "checkForUpdates": "Verificar atualizações",
+    "system": "Sistema",
+    "legalNotices": "Avisos legais",
+    "openSidebar": "Abrir menu lateral",
+    "closeSidebar": "Fechar menu lateral"
+  },
+  "units": {
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} itens"
+  }
+}

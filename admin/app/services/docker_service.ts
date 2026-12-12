@@ -12,6 +12,7 @@ import { promisify } from 'util'
 // import { readdir } from 'fs/promises'
 import KVStore from '#models/kv_store'
 import { BROADCAST_CHANNELS } from '../../constants/broadcast.js'
+import { t, tEn } from '../utils/i18n.js'
 
 @inject()
 export class DockerService {
@@ -40,7 +41,7 @@ export class DockerService {
       if (!service || !service.installed) {
         return {
           success: false,
-          message: `Service ${serviceName} not found or not installed`,
+          message: t('docker.serviceNotFoundOrNotInstalled', { service: serviceName }),
         }
       }
 
@@ -49,7 +50,7 @@ export class DockerService {
       if (!container) {
         return {
           success: false,
-          message: `Container for service ${serviceName} not found`,
+          message: t('docker.serviceContainerNotFound', { service: serviceName }),
         }
       }
 
@@ -58,7 +59,7 @@ export class DockerService {
         await dockerContainer.stop()
         return {
           success: true,
-          message: `Service ${serviceName} stopped successfully`,
+          message: t('docker.serviceStopped', { service: serviceName }),
         }
       }
 
@@ -67,7 +68,7 @@ export class DockerService {
 
         return {
           success: true,
-          message: `Service ${serviceName} restarted successfully`,
+          message: t('docker.serviceRestarted', { service: serviceName }),
         }
       }
 
@@ -75,7 +76,7 @@ export class DockerService {
         if (container.State === 'running') {
           return {
             success: true,
-            message: `Service ${serviceName} is already running`,
+            message: t('docker.serviceAlreadyRunning', { service: serviceName }),
           }
         }
 
@@ -83,19 +84,19 @@ export class DockerService {
 
         return {
           success: true,
-          message: `Service ${serviceName} started successfully`,
+          message: t('docker.serviceStarted', { service: serviceName }),
         }
       }
 
       return {
         success: false,
-        message: `Invalid action: ${action}. Use 'start', 'stop', or 'restart'.`,
+        message: t('docker.invalidAction', { action }),
       }
     } catch (error) {
       logger.error(`Error starting service ${serviceName}: ${error.message}`)
       return {
         success: false,
-        message: `Failed to start service ${serviceName}: ${error.message}`,
+        message: t('docker.startFailed', { service: serviceName, error: error.message }),
       }
     }
   }
@@ -183,14 +184,14 @@ export class DockerService {
     if (!service) {
       return {
         success: false,
-        message: `Service ${serviceName} not found`,
+        message: t('docker.serviceNotFound', { service: serviceName }),
       }
     }
 
     if (service.installed) {
       return {
         success: false,
-        message: `Service ${serviceName} is already installed`,
+        message: t('docker.serviceAlreadyInstalled', { service: serviceName }),
       }
     }
 
@@ -198,7 +199,7 @@ export class DockerService {
     if (service.installation_status === 'installing') {
       return {
         success: false,
-        message: `Service ${serviceName} installation is already in progress`,
+        message: t('docker.installInProgress', { service: serviceName }),
       }
     }
 
@@ -206,7 +207,7 @@ export class DockerService {
     if (this.activeInstallations.has(serviceName)) {
       return {
         success: false,
-        message: `Service ${serviceName} installation is already in progress`,
+        message: t('docker.installInProgress', { service: serviceName }),
       }
     }
 
@@ -238,7 +239,7 @@ export class DockerService {
 
     return {
       success: true,
-      message: `Service ${serviceName} installation initiated successfully. You can receive updates via server-sent events.`,
+      message: t('docker.installInitiated', { service: serviceName }),
     }
   }
 
@@ -253,7 +254,7 @@ export class DockerService {
       if (!service) {
         return {
           success: false,
-          message: `Service ${serviceName} not found`,
+          message: t('docker.serviceNotFound', { service: serviceName }),
         }
       }
 
@@ -261,7 +262,7 @@ export class DockerService {
       if (this.activeInstallations.has(serviceName)) {
         return {
           success: false,
-          message: `Service ${serviceName} installation is already in progress`,
+          message: t('docker.installInProgress', { service: serviceName }),
         }
       }
 
@@ -270,11 +271,9 @@ export class DockerService {
       service.installation_status = 'installing'
       await service.save()
 
-      this._broadcast(
-        serviceName,
-        'reinstall-starting',
-        `Starting force reinstall for ${serviceName}...`
-      )
+      this._broadcast(serviceName, 'reinstall-starting', 'docker.reinstallStarting', {
+        service: serviceName,
+      })
 
       // Step 1: Try to stop and remove the container if it exists
       try {
@@ -286,7 +285,7 @@ export class DockerService {
 
           // Only try to stop if it's running
           if (container.State === 'running') {
-            this._broadcast(serviceName, 'stopping', `Stopping container...`)
+            this._broadcast(serviceName, 'stopping', 'docker.stopping')
             await dockerContainer.stop({ t: 10 }).catch((error) => {
               // If already stopped, continue
               if (!error.message.includes('already stopped')) {
@@ -296,25 +295,23 @@ export class DockerService {
           }
 
           // Step 2: Remove the container
-          this._broadcast(serviceName, 'removing', `Removing container...`)
+          this._broadcast(serviceName, 'removing', 'docker.removing')
           await dockerContainer.remove({ force: true }).catch((error) => {
             logger.warn(`Error removing container: ${error.message}`)
           })
         } else {
-          this._broadcast(
-            serviceName,
-            'no-container',
-            `No existing container found, proceeding with installation...`
-          )
+          this._broadcast(serviceName, 'no-container', 'docker.noContainer')
         }
       } catch (error) {
         logger.warn(`Error during container cleanup: ${error.message}`)
-        this._broadcast(serviceName, 'cleanup-warning', `Warning during cleanup: ${error.message}`)
+        this._broadcast(serviceName, 'cleanup-warning', 'docker.cleanupWarning', {
+          error: error.message,
+        })
       }
 
       // Step 3: Clear volumes/data if needed
       try {
-        this._broadcast(serviceName, 'clearing-volumes', `Checking for volumes to clear...`)
+        this._broadcast(serviceName, 'clearing-volumes', 'docker.clearingVolumes')
         const volumes = await this.docker.listVolumes()
         const serviceVolumes =
           volumes.Volumes?.filter(
@@ -325,22 +322,22 @@ export class DockerService {
           try {
             const volume = this.docker.getVolume(vol.Name)
             await volume.remove({ force: true })
-            this._broadcast(serviceName, 'volume-removed', `Removed volume: ${vol.Name}`)
+            this._broadcast(serviceName, 'volume-removed', 'docker.volumeRemoved', {
+              volume: vol.Name,
+            })
           } catch (error) {
             logger.warn(`Failed to remove volume ${vol.Name}: ${error.message}`)
           }
         }
 
         if (serviceVolumes.length === 0) {
-          this._broadcast(serviceName, 'no-volumes', `No volumes found to clear`)
+          this._broadcast(serviceName, 'no-volumes', 'docker.noVolumes')
         }
       } catch (error) {
         logger.warn(`Error during volume cleanup: ${error.message}`)
-        this._broadcast(
-          serviceName,
-          'volume-cleanup-warning',
-          `Warning during volume cleanup: ${error.message}`
-        )
+        this._broadcast(serviceName, 'volume-cleanup-warning', 'docker.volumeCleanupWarning', {
+          error: error.message,
+        })
       }
 
       // Step 4: Mark service as uninstalled
@@ -349,7 +346,7 @@ export class DockerService {
       await service.save()
 
       // Step 5: Recreate the container
-      this._broadcast(serviceName, 'recreating', `Recreating container...`)
+      this._broadcast(serviceName, 'recreating', 'docker.recreating')
       const containerConfig = this._parseContainerConfig(service.container_config)
 
       // Execute installation asynchronously and handle cleanup
@@ -360,14 +357,14 @@ export class DockerService {
 
       return {
         success: true,
-        message: `Service ${serviceName} force reinstall initiated successfully. You can receive updates via server-sent events.`,
+        message: t('docker.reinstallInitiated', { service: serviceName }),
       }
     } catch (error) {
       logger.error(`Force reinstall failed for ${serviceName}: ${error.message}`)
       await this._cleanupFailedInstallation(serviceName)
       return {
         success: false,
-        message: `Failed to force reinstall service ${serviceName}: ${error.message}`,
+        message: t('docker.reinstallFailed', { service: serviceName, error: error.message }),
       }
     }
   }
@@ -384,7 +381,7 @@ export class DockerService {
     containerConfig: any
   ): Promise<void> {
     try {
-      this._broadcast(service.service_name, 'initializing', '')
+      this._broadcast(service.service_name, 'initializing', null)
 
       let dependencies = []
       if (service.depends_on) {
@@ -396,57 +393,46 @@ export class DockerService {
 
       // First, check if the service has any dependencies that need to be installed first
       if (dependencies && dependencies.length > 0) {
-        this._broadcast(
-          service.service_name,
-          'checking-dependencies',
-          `Checking dependencies for service ${service.service_name}...`
-        )
+        this._broadcast(service.service_name, 'checking-dependencies', 'docker.checkingDependencies', {
+          service: service.service_name,
+        })
         for (const dependency of dependencies) {
           if (!dependency.installed) {
             this._broadcast(
               service.service_name,
               'dependency-not-installed',
-              `Dependency service ${dependency.service_name} is not installed. Installing it first...`
+              'docker.dependencyNotInstalled',
+              { dependency: dependency.service_name }
             )
             await this._createContainer(
               dependency,
               this._parseContainerConfig(dependency.container_config)
             )
           } else {
-            this._broadcast(
-              service.service_name,
-              'dependency-installed',
-              `Dependency service ${dependency.service_name} is already installed.`
-            )
+            this._broadcast(service.service_name, 'dependency-installed', 'docker.dependencyInstalled', {
+              dependency: dependency.service_name,
+            })
           }
         }
       }
 
       const imageExists = await this._checkImageExists(service.container_image)
       if (imageExists) {
-        this._broadcast(
-          service.service_name,
-          'image-exists',
-          `Docker image ${service.container_image} already exists locally. Skipping pull...`
-        )
+        this._broadcast(service.service_name, 'image-exists', 'docker.imageExists', {
+          image: service.container_image,
+        })
       } else {
         // Start pulling the Docker image and wait for it to complete
         const pullStream = await this.docker.pull(service.container_image)
-        this._broadcast(
-          service.service_name,
-          'pulling',
-          `Pulling Docker image ${service.container_image}...`
-        )
+        this._broadcast(service.service_name, 'pulling', 'docker.pulling', {
+          image: service.container_image,
+        })
         await new Promise((res) => this.docker.modem.followProgress(pullStream, res))
       }
 
       if (service.service_name === SERVICE_NAMES.KIWIX) {
         await this._runPreinstallActions__KiwixServe()
-        this._broadcast(
-          service.service_name,
-          'preinstall-complete',
-          `Pre-install actions for Kiwix Serve completed successfully.`
-        )
+        this._broadcast(service.service_name, 'preinstall-complete', 'docker.preinstallComplete')
       }
 
       // GPU-aware configuration for Ollama
@@ -457,11 +443,7 @@ export class DockerService {
         const gpuResult = await this._detectGPUType()
 
         if (gpuResult.type === 'nvidia') {
-          this._broadcast(
-            service.service_name,
-            'gpu-config',
-            `NVIDIA container runtime detected. Configuring container with GPU support...`
-          )
+          this._broadcast(service.service_name, 'gpu-config', 'docker.gpuNvidia')
 
           // Add GPU support for NVIDIA
           gpuHostConfig = {
@@ -475,43 +457,27 @@ export class DockerService {
             ],
           }
         } else if (gpuResult.type === 'apple_metal') {
-          this._broadcast(
-            service.service_name,
-            'gpu-config',
-            `Apple Silicon detected. Ollama runs natively on macOS with Metal/MPS acceleration — no Docker GPU passthrough needed.`
-          )
+          this._broadcast(service.service_name, 'gpu-config', 'docker.gpuAppleMetal')
           // On macOS, Ollama runs natively (not in Docker), so no GPU config is needed for the container
         } else if (gpuResult.type === 'amd') {
-          this._broadcast(
-            service.service_name,
-            'gpu-config',
-            `AMD GPU detected. ROCm GPU acceleration is not yet supported in this version — proceeding with CPU-only configuration. GPU support for AMD will be available in a future update.`
-          )
+          this._broadcast(service.service_name, 'gpu-config', 'docker.gpuAmd')
           logger.warn('[DockerService] AMD GPU detected but ROCm support is not yet enabled. Using CPU-only configuration.')
           // TODO: Re-enable AMD GPU support once ROCm image and device discovery are validated.
           // When re-enabling:
           //   1. Switch image to 'ollama/ollama:rocm'
           //   2. Restore _discoverAMDDevices() to map /dev/kfd and /dev/dri/* into the container
         } else if (gpuResult.toolkitMissing) {
-          this._broadcast(
-            service.service_name,
-            'gpu-config',
-            `NVIDIA GPU detected but NVIDIA Container Toolkit is not installed. Using CPU-only configuration. Install the toolkit and reinstall AI Assistant for GPU acceleration: https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html`
-          )
+          this._broadcast(service.service_name, 'gpu-config', 'docker.gpuToolkitMissing', {
+            url: 'https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html',
+          })
         } else {
-          this._broadcast(
-            service.service_name,
-            'gpu-config',
-            `No GPU detected. Using CPU-only configuration...`
-          )
+          this._broadcast(service.service_name, 'gpu-config', 'docker.gpuNone')
         }
       }
 
-      this._broadcast(
-        service.service_name,
-        'creating',
-        `Creating Docker container for service ${service.service_name}...`
-      )
+      this._broadcast(service.service_name, 'creating', 'docker.creating', {
+        service: service.service_name,
+      })
       const container = await this.docker.createContainer({
         Image: finalImage,
         name: service.service_name,
@@ -531,18 +497,14 @@ export class DockerService {
         }),
       })
 
-      this._broadcast(
-        service.service_name,
-        'starting',
-        `Starting Docker container for service ${service.service_name}...`
-      )
+      this._broadcast(service.service_name, 'starting', 'docker.starting', {
+        service: service.service_name,
+      })
       await container.start()
 
-      this._broadcast(
-        service.service_name,
-        'finalizing',
-        `Finalizing installation of service ${service.service_name}...`
-      )
+      this._broadcast(service.service_name, 'finalizing', 'docker.finalizing', {
+        service: service.service_name,
+      })
       service.installed = true
       service.installation_status = 'idle'
       await service.save()
@@ -566,17 +528,14 @@ export class DockerService {
         })
       }
 
-      this._broadcast(
-        service.service_name,
-        'completed',
-        `Service ${service.service_name} installation completed successfully.`
-      )
+      this._broadcast(service.service_name, 'completed', 'docker.completed', {
+        service: service.service_name,
+      })
     } catch (error) {
-      this._broadcast(
-        service.service_name,
-        'error',
-        `Error installing service ${service.service_name}: ${error.message}`
-      )
+      this._broadcast(service.service_name, 'error', 'docker.installError', {
+        service: service.service_name,
+        error: error.message,
+      })
       // Mark install as failed and cleanup
       await this._cleanupFailedInstallation(service.service_name)
       throw new Error(`Failed to install service ${service.service_name}: ${error.message}`)
@@ -600,18 +559,21 @@ export class DockerService {
       const containers = await this.docker.listContainers({ all: true })
       const container = containers.find((c) => c.Names.includes(`/${serviceName}`))
       if (!container) {
-        return { success: false, message: `Container for service ${serviceName} not found` }
+        return {
+          success: false,
+          message: t('docker.serviceContainerNotFound', { service: serviceName }),
+        }
       }
 
       const dockerContainer = this.docker.getContainer(container.Id)
       await dockerContainer.remove({ force: true })
 
-      return { success: true, message: `Service ${serviceName} container removed successfully` }
+      return { success: true, message: t('docker.containerRemoved', { service: serviceName }) }
     } catch (error) {
       logger.error(`Error removing service container: ${error.message}`)
       return {
         success: false,
-        message: `Failed to remove service ${serviceName} container: ${error.message}`,
+        message: t('docker.removeContainerFailed', { service: serviceName, error: error.message }),
       }
     }
   }
@@ -627,16 +589,10 @@ export class DockerService {
     const filepath = join(process.cwd(), ZIM_STORAGE_PATH, filename)
     logger.info(`[DockerService] Kiwix Serve pre-install: Downloading ZIM file to ${filepath}`)
 
-    this._broadcast(
-      SERVICE_NAMES.KIWIX,
-      'preinstall',
-      `Running pre-install actions for Kiwix Serve...`
-    )
-    this._broadcast(
-      SERVICE_NAMES.KIWIX,
-      'preinstall',
-      `Downloading Wikipedia ZIM file from ${WIKIPEDIA_ZIM_URL}. This may take some time...`
-    )
+    this._broadcast(SERVICE_NAMES.KIWIX, 'preinstall', 'docker.kiwixPreinstall')
+    this._broadcast(SERVICE_NAMES.KIWIX, 'preinstall', 'docker.kiwixDownloading', {
+      url: WIKIPEDIA_ZIM_URL,
+    })
 
     try {
       await doResumableDownloadWithRetry({
@@ -650,17 +606,13 @@ export class DockerService {
         ],
       })
 
-      this._broadcast(
-        SERVICE_NAMES.KIWIX,
-        'preinstall',
-        `Downloaded Wikipedia ZIM file to ${filepath}`
-      )
+      this._broadcast(SERVICE_NAMES.KIWIX, 'preinstall', 'docker.kiwixDownloaded', {
+        path: filepath,
+      })
     } catch (error) {
-      this._broadcast(
-        SERVICE_NAMES.KIWIX,
-        'preinstall-error',
-        `Failed to download Wikipedia ZIM file: ${error.message}`
-      )
+      this._broadcast(SERVICE_NAMES.KIWIX, 'preinstall-error', 'docker.kiwixDownloadFailed', {
+        error: error.message,
+      })
       throw new Error(`Pre-install action failed: ${error.message}`)
     }
   }
@@ -822,13 +774,16 @@ export class DockerService {
     try {
       const service = await Service.query().where('service_name', serviceName).first()
       if (!service) {
-        return { success: false, message: `Service ${serviceName} not found` }
+        return { success: false, message: t('docker.serviceNotFound', { service: serviceName }) }
       }
       if (!service.installed) {
-        return { success: false, message: `Service ${serviceName} is not installed` }
+        return { success: false, message: t('docker.serviceNotInstalled', { service: serviceName }) }
       }
       if (this.activeInstallations.has(serviceName)) {
-        return { success: false, message: `Service ${serviceName} already has an operation in progress` }
+        return {
+          success: false,
+          message: t('docker.operationInProgress', { service: serviceName }),
+        }
       }
 
       this.activeInstallations.add(serviceName)
@@ -841,18 +796,18 @@ export class DockerService {
       const newImage = `${imageBase}:${targetVersion}`
 
       // Step 1: Pull new image
-      this._broadcast(serviceName, 'update-pulling', `Pulling image ${newImage}...`)
+      this._broadcast(serviceName, 'update-pulling', 'docker.updatePulling', { image: newImage })
       const pullStream = await this.docker.pull(newImage)
       await new Promise((res) => this.docker.modem.followProgress(pullStream, res))
 
       // Step 2: Find and stop existing container
-      this._broadcast(serviceName, 'update-stopping', `Stopping current container...`)
+      this._broadcast(serviceName, 'update-stopping', 'docker.updateStopping')
       const containers = await this.docker.listContainers({ all: true })
       const existingContainer = containers.find((c) => c.Names.includes(`/${serviceName}`))
 
       if (!existingContainer) {
         this.activeInstallations.delete(serviceName)
-        return { success: false, message: `Container for ${serviceName} not found` }
+        return { success: false, message: t('docker.containerNotFound', { service: serviceName }) }
       }
 
       const oldContainer = this.docker.getContainer(existingContainer.Id)
@@ -869,7 +824,7 @@ export class DockerService {
       await oldContainer.rename({ name: oldName })
 
       // Step 4: Create new container with inspected config + new image
-      this._broadcast(serviceName, 'update-creating', `Creating updated container...`)
+      this._broadcast(serviceName, 'update-creating', 'docker.updateCreating')
 
       const hostConfig = inspectData.HostConfig || {}
       const newContainerConfig: any = {
@@ -908,16 +863,21 @@ export class DockerService {
         newContainer = await this.docker.createContainer(newContainerConfig)
       } catch (createError) {
         // Rollback: rename old container back
-        this._broadcast(serviceName, 'update-rollback', `Failed to create new container: ${createError.message}. Rolling back...`)
+        this._broadcast(serviceName, 'update-rollback', 'docker.updateCreateFailedRollingBack', {
+          error: createError.message,
+        })
         const rollbackContainer = this.docker.getContainer((await this.docker.listContainers({ all: true })).find((c) => c.Names.includes(`/${oldName}`))!.Id)
         await rollbackContainer.rename({ name: serviceName })
         await rollbackContainer.start()
         this.activeInstallations.delete(serviceName)
-        return { success: false, message: `Failed to create updated container: ${createError.message}` }
+        return {
+          success: false,
+          message: t('docker.createUpdatedFailed', { error: createError.message }),
+        }
       }
 
       // Step 5: Start new container
-      this._broadcast(serviceName, 'update-starting', `Starting updated container...`)
+      this._broadcast(serviceName, 'update-starting', 'docker.updateStarting')
       await newContainer.start()
 
       // Step 6: Health check — verify container stays running for 5 seconds
@@ -943,19 +903,17 @@ export class DockerService {
         await service.save()
 
         this.activeInstallations.delete(serviceName)
-        this._broadcast(
-          serviceName,
-          'update-complete',
-          `Successfully updated ${serviceName} to ${targetVersion}`
-        )
-        return { success: true, message: `Service ${serviceName} updated to ${targetVersion}` }
+        this._broadcast(serviceName, 'update-complete', 'docker.updateComplete', {
+          service: serviceName,
+          version: targetVersion,
+        })
+        return {
+          success: true,
+          message: t('docker.serviceUpdated', { service: serviceName, version: targetVersion }),
+        }
       } else {
         // Unhealthy — rollback
-        this._broadcast(
-          serviceName,
-          'update-rollback',
-          `New container failed health check. Rolling back to previous version...`
-        )
+        this._broadcast(serviceName, 'update-rollback', 'docker.updateHealthCheckFailed')
 
         try {
           await newContainer.stop({ t: 5 }).catch(() => {})
@@ -976,27 +934,35 @@ export class DockerService {
         this.activeInstallations.delete(serviceName)
         return {
           success: false,
-          message: `Update failed: new container did not stay running. Rolled back to previous version.`,
+          message: t('docker.updateRolledBack'),
         }
       }
     } catch (error) {
       this.activeInstallations.delete(serviceName)
-      this._broadcast(
-        serviceName,
-        'update-rollback',
-        `Update failed: ${error.message}`
-      )
+      this._broadcast(serviceName, 'update-rollback', 'docker.updateFailed', { error: error.message })
       logger.error(`[DockerService] Update failed for ${serviceName}: ${error.message}`)
-      return { success: false, message: `Update failed: ${error.message}` }
+      return { success: false, message: t('docker.updateFailed', { error: error.message }) }
     }
   }
 
-  private _broadcast(service: string, status: string, message: string) {
+  /**
+   * Sends installation progress to the browser. Broadcasts have no request (so no language): the English
+   * `message` is kept for logs and older clients, and the browser translates `message_key` with
+   * `message_params` (inertia/locales/<lang>/activity.json mirrors the `docker` group of app/locales/en.ts).
+   */
+  private _broadcast(
+    service: string,
+    status: string,
+    messageKey: string | null,
+    messageParams: Record<string, string | number> = {}
+  ) {
+    const message = messageKey ? tEn(messageKey, messageParams) : ''
     transmit.broadcast(BROADCAST_CHANNELS.SERVICE_INSTALLATION, {
       service_name: service,
       timestamp: new Date().toISOString(),
       status,
       message,
+      ...(messageKey ? { message_key: messageKey, message_params: messageParams } : {}),
     })
     logger.info(`[DockerService] [${service}] ${status}: ${message}`)
   }

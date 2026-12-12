@@ -14,6 +14,7 @@ import env from '#start/env'
 import KVStore from '#models/kv_store'
 import { KV_STORE_SCHEMA, KVStoreKey } from '../../types/kv_store.js'
 import { isNewerVersion } from '../utils/version.js'
+import { t } from '../utils/i18n.js'
 
 
 @inject()
@@ -399,7 +400,9 @@ export class SystemService {
         updateAvailable: false,
         currentVersion: '',
         latestVersion: '',
-        message: `Failed to check latest version: ${error instanceof Error ? error.message : error}`,
+        message: t('system.checkLatestVersionFailed', {
+          error: error instanceof Error ? error.message : error,
+        }),
       }
     }
   }
@@ -415,19 +418,21 @@ export class SystemService {
       if (response.status === 200) {
         return {
           success: true,
-          message: 'Successfully subscribed to release notes',
+          message: t('system.subscribed'),
         }
       }
 
       return {
         success: false,
-        message: `Failed to subscribe: ${response.statusText}`,
+        message: t('system.subscribeFailed', { error: response.statusText }),
       }
     } catch (error) {
       logger.error('Error subscribing to release notes:', error)
       return {
         success: false,
-        message: `Failed to subscribe: ${error instanceof Error ? error.message : error}`,
+        message: t('system.subscribeFailed', {
+          error: error instanceof Error ? error.message : error,
+        }),
       }
     }
   }

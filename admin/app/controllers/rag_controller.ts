@@ -6,6 +6,7 @@ import app from '@adonisjs/core/services/app'
 import { randomBytes } from 'node:crypto'
 import { sanitizeFilename } from '../utils/fs.js'
 import { deleteFileSchema, getJobStatusSchema } from '#validators/rag'
+import { t } from '../utils/i18n.js'
 
 @inject()
 export default class RagController {
@@ -14,7 +15,7 @@ export default class RagController {
   public async upload({ request, response }: HttpContext) {
     const uploadedFile = request.file('file')
     if (!uploadedFile) {
-      return response.status(400).json({ error: 'No file uploaded' })
+      return response.status(400).json({ error: t('rag.noFileUploaded') })
     }
 
     const randomSuffix = randomBytes(6).toString('hex')
@@ -54,7 +55,7 @@ export default class RagController {
     const status = await EmbedFileJob.getStatus(fullPath)
 
     if (!status.exists) {
-      return response.status(404).json({ error: 'Job not found for this file' })
+      return response.status(404).json({ error: t('rag.jobNotFound') })
     }
 
     return response.status(200).json(status)
@@ -79,7 +80,7 @@ export default class RagController {
       const syncResult = await this.ragService.scanAndSyncStorage()
       return response.status(200).json(syncResult)
     } catch (error) {
-      return response.status(500).json({ error: 'Error scanning and syncing storage', details: error.message })
+      return response.status(500).json({ error: t('rag.scanStorageFailed'), details: error.message })
     }
   }
 }

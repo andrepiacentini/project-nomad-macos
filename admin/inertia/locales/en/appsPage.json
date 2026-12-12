@@ -1,0 +1,85 @@
+{
+  "pageTitle": "App Settings",
+  "heading": "Apps",
+  "subtitle": "Manage the applications that are available in your Project N.O.M.A.D. instance. Nightly update checks will automatically detect when new versions of these apps are available.",
+  "checkForUpdates": "Check for Updates",
+  "unknownError": "Unknown error",
+  "columns": {
+    "name": "Name",
+    "location": "Location",
+    "installed": "Installed",
+    "version": "Version",
+    "actions": "Actions"
+  },
+  "buttons": {
+    "forceReinstall": "Force Reinstall"
+  },
+  "errors": {
+    "noInternetCheckUpdates": "You must have an internet connection to check for updates.",
+    "dispatchUpdateCheck": "Failed to dispatch update check",
+    "checkUpdatesFailed": "Failed to check for updates: {{error}}",
+    "noInternetInstall": "You must have an internet connection to install services.",
+    "installInternal": "An internal error occurred while trying to install the service.",
+    "installFailed": "Failed to install service: {{error}}",
+    "affectInternal": "An internal error occurred while trying to affect the service.",
+    "startFailed": "Failed to start service: {{error}}",
+    "stopFailed": "Failed to stop service: {{error}}",
+    "restartFailed": "Failed to restart service: {{error}}",
+    "forceReinstallInternal": "An internal error occurred while trying to force reinstall the service.",
+    "forceReinstallFailed": "Failed to force reinstall service: {{error}}",
+    "updateFailedGeneric": "Update failed",
+    "updateFailed": "Failed to update service: {{error}}"
+  },
+  "installModal": {
+    "title": "Install Service?",
+    "body": "Are you sure you want to install {{name}}? This will start the service and make it available in your Project N.O.M.A.D. instance. It may take some time to complete."
+  },
+  "forceReinstallModal": {
+    "title": "Force Reinstall?",
+    "body": "Are you sure you want to force reinstall {{name}}? This will <strong>WIPE ALL DATA</strong> for this service and cannot be undone. You should only do this if the service is malfunctioning and other troubleshooting steps have failed."
+  },
+  "affectModal": {
+    "startTitle": "Start Service?",
+    "stopTitle": "Stop Service?",
+    "restartTitle": "Restart Service?",
+    "startBody": "Are you sure you want to start {{name}}?",
+    "stopBody": "Are you sure you want to stop {{name}}?",
+    "restartBody": "Are you sure you want to restart {{name}}?"
+  },
+  "updateModal": {
+    "title": "Update Service",
+    "body": "Update <strong>{{name}}</strong> from <code>{{from}}</code> to <code>{{to}}</code>?",
+    "dataPreserved": "Your data and configuration will be preserved during the update.",
+    "viewReleaseNotes": "View release notes",
+    "showVersions": "Show available versions",
+    "hideVersions": "Hide available versions",
+    "loadingVersions": "Loading versions...",
+    "noVersions": "No other versions available",
+    "latest": "Latest",
+    "releaseNotes": "Release notes",
+    "majorWarning": "It's not recommended to upgrade to a new major version (e.g. 1.8.2 → 2.0.0) unless you have verified compatibility with your current configuration. Always review the release notes and test in a staging environment if possible.",
+    "loadVersionsFailed": "Failed to load available versions"
+  },
+  "activity": {
+    "heading": "Installation Activity",
+    "types": {
+      "initializing": "Initializing",
+      "pulling": "Pulling",
+      "pulled": "Pulled",
+      "creating": "Creating",
+      "created": "Created",
+      "preinstall": "Preinstall",
+      "preinstallComplete": "Preinstall complete",
+      "starting": "Starting",
+      "started": "Started",
+      "finalizing": "Finalizing",
+      "completed": "Completed",
+      "updatePulling": "Update: pulling",
+      "updateStopping": "Update: stopping",
+      "updateCreating": "Update: creating",
+      "updateStarting": "Update: starting",
+      "updateComplete": "Update complete",
+      "updateRollback": "Update rolled back"
+    }
+  }
+}

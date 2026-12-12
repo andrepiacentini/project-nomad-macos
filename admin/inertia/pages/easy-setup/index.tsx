@@ -20,6 +20,10 @@ import classNames from 'classnames'
 import type { CategoryWithStatus, SpecTier, SpecResource } from '../../../types/collections'
 import { resolveTierResources } from '~/lib/collections'
 import { SERVICE_NAMES } from '../../../constants/service_names'
+import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
+import { serviceDescription, serviceDisplayName } from '~/lib/serviceText'
+import { currentLocale } from '~/lib/i18n'
 
 // Capability definitions - maps user-friendly categories to services
 interface Capability {
@@ -32,47 +36,51 @@ interface Capability {
   icon: string
 }
 
-function buildCoreCapabilities(aiAssistantName: string): Capability[] {
+// Names/descriptions match the default app texts, so serviceDisplayName/serviceDescription translate them
+function buildCoreCapabilities(aiAssistantName: string, t: TFunction): Capability[] {
   return [
     {
       id: 'information',
-      name: 'Information Library',
+      name: serviceDisplayName('Information Library'),
       technicalName: 'Kiwix',
-      description:
-        'Offline access to Wikipedia, medical references, how-to guides, and encyclopedias',
+      description: serviceDescription(
+        'Offline access to Wikipedia, medical references, how-to guides, and encyclopedias'
+      ),
       features: [
-        'Complete Wikipedia offline',
-        'Medical references and first aid guides',
-        'DIY repair guides and how-to content',
-        'Project Gutenberg books and literature',
+        t('capabilities.features.information.wikipedia'),
+        t('capabilities.features.information.medical'),
+        t('capabilities.features.information.diy'),
+        t('capabilities.features.information.gutenberg'),
       ],
       services: [SERVICE_NAMES.KIWIX],
       icon: 'IconBooks',
     },
     {
       id: 'education',
-      name: 'Education Platform',
+      name: serviceDisplayName('Education Platform'),
       technicalName: 'Kolibri',
-      description: 'Interactive learning platform with video courses and exercises',
+      description: serviceDescription('Interactive learning platform with video courses and exercises'),
       features: [
-        'Khan Academy math and science courses',
-        'K-12 curriculum content',
-        'Interactive exercises and quizzes',
-        'Progress tracking for learners',
+        t('capabilities.features.education.khan'),
+        t('capabilities.features.education.k12'),
+        t('capabilities.features.education.exercises'),
+        t('capabilities.features.education.progress'),
       ],
       services: [SERVICE_NAMES.KOLIBRI],
       icon: 'IconSchool',
     },
     {
       id: 'ai',
-      name: aiAssistantName,
+      name: serviceDisplayName(aiAssistantName),
       technicalName: 'Ollama',
-      description: 'Local AI chat that runs entirely on your hardware - no internet required',
+      description: serviceDescription(
+        'Local AI chat that runs entirely on your hardware - no internet required'
+      ),
       features: [
-        'Private conversations that never leave your device',
-        'No internet connection needed after setup',
-        'Ask questions, get help with writing, brainstorm ideas',
-        'Runs on your own hardware with local AI models',
+        t('capabilities.features.ai.private'),
+        t('capabilities.features.ai.noInternet'),
+        t('capabilities.features.ai.help'),
+        t('capabilities.features.ai.localModels'),
       ],
       services: [SERVICE_NAMES.OLLAMA],
       icon: 'IconRobot',
@@ -80,30 +88,36 @@ function buildCoreCapabilities(aiAssistantName: string): Capability[] {
   ]
 }
 
-const ADDITIONAL_TOOLS: Capability[] = [
-  {
-    id: 'notes',
-    name: 'Notes',
-    technicalName: 'FlatNotes',
-    description: 'Simple note-taking app with local storage',
-    features: ['Markdown support', 'All notes stored locally', 'No account required'],
-    services: [SERVICE_NAMES.FLATNOTES],
-    icon: 'IconNotes',
-  },
-  {
-    id: 'datatools',
-    name: 'Data Tools',
-    technicalName: 'CyberChef',
-    description: 'Swiss Army knife for data encoding, encryption, and analysis',
-    features: [
-      'Encode/decode data (Base64, hex, etc.)',
-      'Encryption and hashing tools',
-      'Data format conversion',
-    ],
-    services: [SERVICE_NAMES.CYBERCHEF],
-    icon: 'IconChefHat',
-  },
-]
+function buildAdditionalTools(t: TFunction): Capability[] {
+  return [
+    {
+      id: 'notes',
+      name: serviceDisplayName('Notes'),
+      technicalName: 'FlatNotes',
+      description: serviceDescription('Simple note-taking app with local storage'),
+      features: [
+        t('capabilities.features.notes.markdown'),
+        t('capabilities.features.notes.local'),
+        t('capabilities.features.notes.noAccount'),
+      ],
+      services: [SERVICE_NAMES.FLATNOTES],
+      icon: 'IconNotes',
+    },
+    {
+      id: 'datatools',
+      name: serviceDisplayName('Data Tools'),
+      technicalName: 'CyberChef',
+      description: serviceDescription('Swiss Army knife for data encoding, encryption, and analysis'),
+      features: [
+        t('capabilities.features.datatools.encode'),
+        t('capabilities.features.datatools.encryption'),
+        t('capabilities.features.datatools.conversion'),
+      ],
+      services: [SERVICE_NAMES.CYBERCHEF],
+      icon: 'IconChefHat',
+    },
+  ]
+}
 
 type WizardStep = 1 | 2 | 3 | 4
 
@@ -113,7 +127,9 @@ const WIKIPEDIA_STATE_KEY = 'wikipedia-state'
 
 export default function EasySetupWizard(props: { system: { services: ServiceSlim[] } }) {
   const { aiAssistantName } = usePage<{ aiAssistantName: string }>().props
-  const CORE_CAPABILITIES = buildCoreCapabilities(aiAssistantName)
+  const { t } = useTranslation('easySetup')
+  const CORE_CAPABILITIES = buildCoreCapabilities(aiAssistantName, t)
+  const ADDITIONAL_TOOLS = buildAdditionalTools(t)
 
   const [currentStep, setCurrentStep] = useState<WizardStep>(1)
   const [selectedServices, setSelectedServices] = useState<string[]>([])
@@ -353,7 +369,7 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
     if (!isOnline) {
       addNotification({
         type: 'error',
-        message: 'You must have an internet connection to complete the setup.',
+        message: t('notifications.needInternet'),
       })
       return
     }
@@ -387,7 +403,7 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
 
       addNotification({
         type: 'success',
-        message: 'Setup wizard completed! Your selections are being processed.',
+        message: t('notifications.completed'),
       })
 
       router.visit('/easy-setup/complete')
@@ -395,7 +411,7 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
       console.error('Error during setup:', error)
       addNotification({
         type: 'error',
-        message: 'An error occurred during setup. Some items may not have been processed.',
+        message: t('notifications.error'),
       })
     } finally {
       setIsProcessing(false)
@@ -438,14 +454,14 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
 
   const renderStepIndicator = () => {
     const steps = [
-      { number: 1, label: 'Apps' },
-      { number: 2, label: 'Maps' },
-      { number: 3, label: 'Content' },
-      { number: 4, label: 'Review' },
+      { number: 1, label: t('steps.apps') },
+      { number: 2, label: t('steps.maps') },
+      { number: 3, label: t('steps.content') },
+      { number: 4, label: t('steps.review') },
     ]
 
     return (
-      <nav aria-label="Progress" className="px-6 pt-6">
+      <nav aria-label={t('steps.progress')} className="px-6 pt-6">
         <ol
           role="list"
           className="divide-y divide-gray-300 rounded-md md:flex md:divide-y-0 md:justify-between border border-desert-green"
@@ -585,7 +601,7 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
               </h3>
               {installed && (
                 <span className="text-xs bg-desert-green text-white px-2 py-0.5 rounded-full">
-                  Installed
+                  {t('capabilities.installed')}
                 </span>
               )}
             </div>
@@ -595,7 +611,7 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
                 installed ? 'text-gray-500' : selected ? 'text-green-100' : 'text-gray-500'
               )}
             >
-              Powered by {capability.technicalName}
+              {t('capabilities.poweredBy', { name: capability.technicalName })}
             </p>
             <p
               className={classNames(
@@ -665,23 +681,23 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
     return (
       <div className="space-y-8">
         <div className="text-center mb-6">
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">What do you want NOMAD to do?</h2>
+          <h2 className="text-3xl font-bold text-gray-900 mb-2">{t('step1.title')}</h2>
           <p className="text-gray-600">
-            Select the capabilities you need. You can always add more later.
+            {t('step1.subtitle')}
           </p>
         </div>
 
         {allInstalled ? (
           <div className="text-center py-12">
             <p className="text-gray-600 text-lg">
-              All available capabilities are already installed!
+              {t('step1.allInstalled')}
             </p>
             <StyledButton
               variant="primary"
               className="mt-4"
               onClick={() => router.visit('/settings/apps')}
             >
-              Manage Apps
+              {t('step1.manageApps')}
             </StyledButton>
           </div>
         ) : (
@@ -689,7 +705,7 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
             {/* Core Capabilities */}
             {existingCoreCapabilities.length > 0 && (
               <div>
-                <h3 className="text-lg font-semibold text-gray-700 mb-4">Core Capabilities</h3>
+                <h3 className="text-lg font-semibold text-gray-700 mb-4">{t('step1.coreCapabilities')}</h3>
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                   {existingCoreCapabilities.map((capability) =>
                     renderCapabilityCard(capability, true)
@@ -705,7 +721,7 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
                   onClick={() => setShowAdditionalTools(!showAdditionalTools)}
                   className="flex items-center justify-between w-full text-left"
                 >
-                  <h3 className="text-md font-medium text-gray-500">Additional Tools</h3>
+                  <h3 className="text-md font-medium text-gray-500">{t('step1.additionalTools')}</h3>
                   {showAdditionalTools ? (
                     <IconChevronUp size={20} className="text-gray-400" />
                   ) : (
@@ -730,10 +746,9 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
   const renderStep2 = () => (
     <div className="space-y-6">
       <div className="text-center mb-6">
-        <h2 className="text-3xl font-bold text-gray-900 mb-2">Choose Map Regions</h2>
+        <h2 className="text-3xl font-bold text-gray-900 mb-2">{t('step2.title')}</h2>
         <p className="text-gray-600">
-          Select map region collections to download for offline use. You can always download more
-          regions later.
+          {t('step2.subtitle')}
         </p>
       </div>
       {isLoadingMaps ? (
@@ -767,7 +782,7 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
         </div>
       ) : (
         <div className="text-center py-12">
-          <p className="text-gray-600 text-lg">No map collections available at this time.</p>
+          <p className="text-gray-600 text-lg">{t('step2.empty')}</p>
         </div>
       )}
     </div>
@@ -783,15 +798,15 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
     return (
       <div className="space-y-6">
         <div className="text-center mb-6">
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">Choose Content</h2>
+          <h2 className="text-3xl font-bold text-gray-900 mb-2">{t('step3.title')}</h2>
           <p className="text-gray-600">
             {isAiSelected && isInformationSelected
-              ? 'Select AI models and content categories for offline use.'
+              ? t('step3.subtitleAiAndInfo')
               : isAiSelected
-                ? 'Select AI models to download for offline use.'
+                ? t('step3.subtitleAi')
                 : isInformationSelected
-                  ? 'Select content categories for offline knowledge.'
-                  : 'Configure content for your selected capabilities.'}
+                  ? t('step3.subtitleInfo')
+                  : t('step3.subtitleNone')}
           </p>
         </div>
 
@@ -803,8 +818,8 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
                 <IconCpu className="w-6 h-6 text-gray-700" />
               </div>
               <div>
-                <h3 className="text-xl font-semibold text-gray-900">AI Models</h3>
-                <p className="text-sm text-gray-500">Select models to download for offline AI</p>
+                <h3 className="text-xl font-semibold text-gray-900">{t('step3.aiModels')}</h3>
+                <p className="text-sm text-gray-500">{t('step3.aiModelsSubtitle')}</p>
               </div>
             </div>
 
@@ -853,7 +868,7 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
                                 : 'text-gray-500'
                             )}
                           >
-                            Size: {model.tags[0].size}
+                            {t('step3.modelSize', { size: model.tags[0].size })}
                           </div>
                         )}
                       </div>
@@ -875,7 +890,7 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
               </div>
             ) : (
               <div className="text-center py-8 bg-gray-50 rounded-lg">
-                <p className="text-gray-600">No recommended AI models available at this time.</p>
+                <p className="text-gray-600">{t('step3.noModels')}</p>
               </div>
             )}
           </div>
@@ -916,8 +931,8 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
                 <IconBooks className="w-6 h-6 text-gray-700" />
               </div>
               <div>
-                <h3 className="text-xl font-semibold text-gray-900">Additional Content</h3>
-                <p className="text-sm text-gray-500">Curated collections for offline reference</p>
+                <h3 className="text-xl font-semibold text-gray-900">{t('step3.additionalContent')}</h3>
+                <p className="text-sm text-gray-500">{t('step3.additionalContentSubtitle')}</p>
               </div>
             </div>
 
@@ -960,8 +975,7 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
         {!isAiSelected && !isInformationSelected && (
           <div className="text-center py-12">
             <p className="text-gray-600 text-lg">
-              No content-based capabilities selected. You can skip this step or go back to select
-              capabilities that require content.
+              {t('step3.noContentCapabilities')}
             </p>
           </div>
         )}
@@ -980,14 +994,14 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
     return (
       <div className="space-y-6">
         <div className="text-center mb-6">
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">Review Your Selections</h2>
-          <p className="text-gray-600">Review your choices before starting the setup process.</p>
+          <h2 className="text-3xl font-bold text-gray-900 mb-2">{t('step4.title')}</h2>
+          <p className="text-gray-600">{t('step4.subtitle')}</p>
         </div>
 
         {!hasSelections ? (
           <Alert
-            title="No Selections Made"
-            message="You haven't selected anything to install or download. You can go back to make selections or go back to the home page."
+            title={t('step4.noSelectionsTitle')}
+            message={t('step4.noSelectionsMessage')}
             type="info"
             variant="bordered"
           />
@@ -996,7 +1010,7 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
             {selectedServices.length > 0 && (
               <div className="bg-white rounded-lg border-2 border-desert-stone-light p-6">
                 <h3 className="text-xl font-semibold text-gray-900 mb-4">
-                  Capabilities to Install
+                  {t('step4.capabilitiesToInstall')}
                 </h3>
                 <ul className="space-y-2">
                   {[...CORE_CAPABILITIES, ...ADDITIONAL_TOOLS]
@@ -1019,7 +1033,7 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
             {selectedMapCollections.length > 0 && (
               <div className="bg-white rounded-lg border-2 border-desert-stone-light p-6">
                 <h3 className="text-xl font-semibold text-gray-900 mb-4">
-                  Map Collections to Download ({selectedMapCollections.length})
+                  {t('step4.mapCollectionsToDownload', { count: selectedMapCollections.length })}
                 </h3>
                 <ul className="space-y-2">
                   {selectedMapCollections.map((slug) => {
@@ -1038,7 +1052,7 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
             {selectedTiers.size > 0 && (
               <div className="bg-white rounded-lg border-2 border-desert-stone-light p-6">
                 <h3 className="text-xl font-semibold text-gray-900 mb-4">
-                  Content Categories ({selectedTiers.size})
+                  {t('step4.contentCategories', { count: selectedTiers.size })}
                 </h3>
                 {Array.from(selectedTiers.entries()).map(([categorySlug, tier]) => {
                   const category = categories?.find((c) => c.slug === categorySlug)
@@ -1052,7 +1066,7 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
                           {category.name} - {tier.name}
                         </span>
                         <span className="text-gray-500 text-sm ml-2">
-                          ({resources.length} files)
+                          {t('step4.fileCount', { count: resources.length })}
                         </span>
                       </div>
                       <ul className="ml-7 space-y-1">
@@ -1081,8 +1095,11 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
                       </div>
                       <span className="text-gray-500 text-sm">
                         {option.size_mb > 0
-                          ? `${(option.size_mb / 1024).toFixed(1)} GB`
-                          : 'No download'}
+                          ? `${(option.size_mb / 1024).toLocaleString(currentLocale(), {
+                              minimumFractionDigits: 1,
+                              maximumFractionDigits: 1,
+                            })} GB`
+                          : t('step4.noDownload')}
                       </span>
                     </div>
                   ) : null
@@ -1093,7 +1110,7 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
             {selectedAiModels.length > 0 && (
               <div className="bg-white rounded-lg border-2 border-desert-stone-light p-6">
                 <h3 className="text-xl font-semibold text-gray-900 mb-4">
-                  AI Models to Download ({selectedAiModels.length})
+                  {t('step4.aiModelsToDownload', { count: selectedAiModels.length })}
                 </h3>
                 <ul className="space-y-2">
                   {selectedAiModels.map((modelName) => {
@@ -1115,8 +1132,8 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
             )}
 
             <Alert
-              title="Ready to Start"
-              message="Click 'Complete Setup' to begin installing apps and downloading content. This may take some time depending on your internet connection and the size of the downloads."
+              title={t('step4.readyTitle')}
+              message={t('step4.readyMessage')}
               type="info"
               variant="solid"
             />
@@ -1128,11 +1145,11 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
 
   return (
     <AppLayout>
-      <Head title="Easy Setup Wizard" />
+      <Head title={t('pageTitle')} />
       {!isOnline && (
         <Alert
-          title="No Internet Connection"
-          message="You'll need an internet connection to proceed. Please connect to the internet and try again."
+          title={t('noInternet.title')}
+          message={t('noInternet.wizardMessage')}
           type="warning"
           variant="solid"
           className="mb-8"
@@ -1165,7 +1182,7 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
                     variant="outline"
                     icon="IconChevronLeft"
                   >
-                    Back
+                    {t('actions.back', { ns: 'common' })}
                   </StyledButton>
                 )}
 
@@ -1174,12 +1191,13 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
                     const count = [...CORE_CAPABILITIES, ...ADDITIONAL_TOOLS].filter((cap) =>
                       cap.services.some((s) => selectedServices.includes(s))
                     ).length
-                    return `${count} ${count === 1 ? 'capability' : 'capabilities'}`
+                    return t('footer.summary', {
+                      capabilities: t('footer.capabilities', { count }),
+                      maps: t('footer.mapRegions', { count: selectedMapCollections.length }),
+                      categories: t('footer.contentCategories', { count: selectedTiers.size }),
+                      models: t('footer.aiModels', { count: selectedAiModels.length }),
+                    })
                   })()}
-                  , {selectedMapCollections.length} map region
-                  {selectedMapCollections.length !== 1 && 's'}, {selectedTiers.size}{' '}
-                  content categor{selectedTiers.size !== 1 ? 'ies' : 'y'},{' '}
-                  {selectedAiModels.length} AI model{selectedAiModels.length !== 1 && 's'} selected
                 </p>
               </div>
 
@@ -1189,7 +1207,7 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
                   disabled={isProcessing}
                   variant="outline"
                 >
-                  Cancel & Go to Home
+                  {t('footer.cancelToHome')}
                 </StyledButton>
 
                 {currentStep < 4 ? (
@@ -1199,7 +1217,7 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
                     variant="primary"
                     icon="IconChevronRight"
                   >
-                    Next
+                    {t('actions.next', { ns: 'common' })}
                   </StyledButton>
                 ) : (
                   <StyledButton
@@ -1209,7 +1227,7 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
                     variant="success"
                     icon="IconCheck"
                   >
-                    Complete Setup
+                    {t('footer.completeSetup')}
                   </StyledButton>
                 )}
               </div>

@@ -3,8 +3,10 @@ import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { Protocol } from 'pmtiles'
 import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 
 export default function MapComponent() {
+  const { t } = useTranslation('maps')
 
   // Add the PMTiles protocol to maplibre-gl
   useEffect(() => {
@@ -25,6 +27,16 @@ export default function MapComponent() {
         }}
         mapStyle={`http://${window.location.hostname}:${window.location.port}/api/maps/styles`}
         mapLib={maplibregl}
+        // Labels for the built-in map controls (read when the map is created)
+        locale={{
+          'Map.Title': t('controls.map'),
+          'NavigationControl.ZoomIn': t('controls.zoomIn'),
+          'NavigationControl.ZoomOut': t('controls.zoomOut'),
+          'NavigationControl.ResetBearing': t('controls.resetBearing'),
+          'FullscreenControl.Enter': t('controls.enterFullscreen'),
+          'FullscreenControl.Exit': t('controls.exitFullscreen'),
+          'AttributionControl.ToggleAttribution': t('controls.toggleAttribution'),
+        }}
         initialViewState={{
           longitude: -101,
           latitude: 40,

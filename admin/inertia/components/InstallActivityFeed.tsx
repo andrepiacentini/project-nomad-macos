@@ -1,4 +1,5 @@
 import { IconCircleCheck, IconCircleX } from '@tabler/icons-react'
+import { useTranslation } from 'react-i18next'
 import classNames from '~/lib/classNames'
 
 export type InstallActivityFeedProps = {
@@ -29,10 +30,14 @@ export type InstallActivityFeedProps = {
   withHeader?: boolean
 }
 
+// 'update-rollback' -> 'updateRollback' (key under appsPage:activity.types)
+const typeKey = (type: string) => type.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())
+
 const InstallActivityFeed: React.FC<InstallActivityFeedProps> = ({ activity, className, withHeader = false }) => {
+  const { t } = useTranslation('appsPage')
   return (
     <div className={classNames('bg-white shadow-sm rounded-lg p-6', className)}>
-      {withHeader && <h2 className="text-lg font-semibold text-gray-900">Installation Activity</h2>}
+      {withHeader && <h2 className="text-lg font-semibold text-gray-900">{t('activity.heading')}</h2>}
       <ul role="list" className={classNames("space-y-6 text-desert-green", withHeader ? 'mt-6' : '')}>
         {activity.map((activityItem, activityItemIdx) => (
           <li key={activityItem.timestamp} className="relative flex gap-x-4">
@@ -56,7 +61,9 @@ const InstallActivityFeed: React.FC<InstallActivityFeedProps> = ({ activity, cla
               </div>
               <p className="flex-auto py-0.5 text-xs/5 text-gray-500">
                 <span className="font-semibold text-gray-900">{activityItem.service_name}</span> -{' '}
-                {activityItem.type.charAt(0).toUpperCase() + activityItem.type.slice(1)}
+                {t(`activity.types.${typeKey(activityItem.type)}`, {
+                  defaultValue: activityItem.type.charAt(0).toUpperCase() + activityItem.type.slice(1),
+                })}
               </p>
               <time
                 dateTime={activityItem.timestamp}

@@ -17,6 +17,7 @@ import KVStore from '#models/kv_store'
 import { ZIMExtractionService } from './zim_extraction_service.js'
 import { ZIM_BATCH_SIZE } from '../../constants/zim_extraction.js'
 import { ProcessAndEmbedFileResponse, ProcessZIMFileResponse, RAGResult, RerankedRAGResult } from '../../types/rag.js'
+import { t } from '../utils/i18n.js'
 
 @inject()
 export class RagService {
@@ -571,7 +572,7 @@ export class RagService {
     onProgress?: (percent: number) => Promise<void>
   ): Promise<{ success: boolean; message: string; chunks?: number }> {
     if (!extractedText || extractedText.trim().length === 0) {
-      return { success: false, message: 'Process completed succesfully, but no text was found to embed.' }
+      return { success: false, message: t('rag.noTextFound') }
     }
 
     const embedResult = await this.embedAndStoreText(extractedText, {
@@ -579,7 +580,7 @@ export class RagService {
     }, onProgress)
 
     if (!embedResult) {
-      return { success: false, message: 'Failed to embed and store the extracted text.' }
+      return { success: false, message: t('rag.embedFailed') }
     }
 
     if (deleteAfterEmbedding) {
@@ -589,7 +590,7 @@ export class RagService {
 
     return {
       success: true,
-      message: 'File processed and embedded successfully.',
+      message: t('rag.fileEmbedded'),
       chunks: embedResult.chunks,
     }
   }
@@ -612,13 +613,13 @@ export class RagService {
       logger.debug(`[RAG] Processing file: ${filepath} (detected type: ${fileType})`)
 
       if (fileType === 'unknown') {
-        return { success: false, message: 'Unsupported file type.' }
+        return { success: false, message: t('rag.unsupportedFileType') }
       }
 
       // Read file buffer (not needed for ZIM as it reads directly)
       const fileBuffer = fileType !== 'zim' ? await getFile(filepath, 'buffer') : null
       if (fileType !== 'zim' && !fileBuffer) {
-        return { success: false, message: 'Failed to read the uploaded file.' }
+        return { success: false, message: t('rag.readFailed') }
       }
 
       // Process based on file type
@@ -654,7 +655,7 @@ export class RagService {
       return await this.embedTextAndCleanup(extractedText, filepath, deleteAfterEmbedding, scaledProgress)
     } catch (error) {
       logger.error('[RAG] Error processing and embedding file:', error)
-      return { success: false, message: 'Error processing and embedding file.' }
+      return { success: false, message: t('rag.processingFailed') }
     }
   }
 
@@ -1001,10 +1002,10 @@ export class RagService {
         logger.warn(`[RAG] File was removed from knowledge base but doesn't live in Nomad's uploads directory, so it can't be safely removed. Skipping deletion of physical file...`)
       }
 
-      return { success: true, message: 'File removed from knowledge base.' }
+      return { success: true, message: t('rag.fileRemoved') }
     } catch (error) {
       logger.error('[RAG] Error deleting file from knowledge base:', error)
-      return { success: false, message: 'Error deleting file from knowledge base.' }
+      return { success: false, message: t('rag.removeFailed') }
     }
   }
 
@@ -1016,7 +1017,7 @@ export class RagService {
       const alreadyEmbeddedRaw = await KVStore.getValue('rag.docsEmbedded')
       if (alreadyEmbeddedRaw && !force) {
         logger.info('[RAG] Nomad docs have already been discovered and queued. Skipping.')
-        return { success: true, message: 'Nomad docs have already been discovered and queued. Skipping.' }
+        return { success: true, message: t('rag.docsAlreadyDiscovered') }
       }
 
       const filesToEmbed: Array<{ path: string; source: string }> = []
@@ -1058,10 +1059,13 @@ export class RagService {
       // Update KV store to mark docs as discovered so we don't redo this unnecessarily
       await KVStore.setValue('rag.docsEmbedded', true)
 
-      return { success: true, message: `Nomad docs discovery completed. Dispatched ${filesToEmbed.length} embedding jobs.` }
+      return {
+        success: true,
+        message: t('rag.docsDiscovered', { count: filesToEmbed.length }),
+      }
     } catch (error) {
       logger.error('Error discovering Nomad docs:', error)
-      return { success: false, message: 'Error discovering Nomad docs.' }
+      return { success: false, message: t('rag.docsDiscoveryFailed') }
     }
   }
 
@@ -1166,7 +1170,7 @@ export class RagService {
       if (filesToEmbed.length === 0) {
         return {
           success: true,
-          message: 'Knowledge base is already in sync',
+          message: t('rag.alreadyInSync'),
           filesScanned: filesInStorage.length,
           filesQueued: 0,
         }
@@ -1197,7 +1201,7 @@ export class RagService {
 
       return {
         success: true,
-        message: `Scanned ${filesInStorage.length} files, queued ${queuedCount} for embedding`,
+        message: t('rag.scanned', { scanned: filesInStorage.length, queued: queuedCount }),
         filesScanned: filesInStorage.length,
         filesQueued: queuedCount,
       }
@@ -1205,7 +1209,7 @@ export class RagService {
       logger.error('[RAG] Error scanning and syncing knowledge base:', error)
       return {
         success: false,
-        message: 'Error scanning and syncing knowledge base',
+        message: t('rag.syncFailed'),
       }
     }
   }

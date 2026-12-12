@@ -1,0 +1,62 @@
+{
+  "manager": {
+    "pageTitle": "Gerenciador de mapas",
+    "title": "Gerenciador de mapas",
+    "subtitle": "Gerencie seus arquivos de mapa armazenados e explore novas regiões!",
+    "baseAssetsMissing": "Os recursos básicos de mapa não foram instalados. Baixe-os primeiro para ativar os mapas.",
+    "downloadBaseAssets": "Baixar recursos básicos",
+    "curatedRegions": "Regiões de mapa selecionadas",
+    "forceRefresh": "Forçar atualização das coleções",
+    "noCollections": "Nenhuma coleção selecionada disponível.",
+    "storedFiles": "Arquivos de mapa armazenados",
+    "downloadCustom": "Baixar um arquivo de mapa personalizado",
+    "columns": {
+      "name": "Nome",
+      "actions": "Ações"
+    },
+    "confirmDelete": {
+      "title": "Confirmar exclusão?",
+      "body": "Tem certeza de que deseja excluir {{name}}? Esta ação não pode ser desfeita."
+    },
+    "confirmDownload": {
+      "title": "Confirmar download?",
+      "body": "Tem certeza de que deseja baixar <strong>{{name}}</strong>? Pode levar algum tempo até ficar disponível, dependendo do tamanho do arquivo e da sua conexão com a internet."
+    },
+    "downloadModal": {
+      "title": "Baixar arquivo de mapa",
+      "suggestedUrl": "ex.: {{url}}"
+    },
+    "notifications": {
+      "baseAssetsDownloaded": "Recursos básicos de mapa baixados com sucesso.",
+      "baseAssetsError": "Ocorreu um erro ao baixar os recursos básicos de mapa. Tente novamente.",
+      "collectionQueued": "O download da coleção \"{{name}}\" foi colocado na fila.",
+      "downloadQueued": "O download foi colocado na fila.",
+      "alreadyDownloaded": "Todos os recursos da coleção \"{{name}}\" já foram baixados.",
+      "collectionsRefreshed": "Coleções de mapas atualizadas com sucesso."
+    }
+  },
+  "viewer": {
+    "pageTitle": "Mapas",
+    "baseAssetsMissing": "Os recursos básicos de mapa não foram instalados. Baixe-os primeiro para ativar os mapas.",
+    "noRegions": "Nenhuma região de mapa foi baixada ainda. Baixe algumas regiões para ativar os mapas.",
+    "manageRegions": "Gerenciar regiões do mapa",
+    "goToSettings": "Ir para as configurações de mapas"
+  },
+  "downloadUrlModal": {
+    "description": "Informe a URL do arquivo de região de mapa que deseja baixar. A URL precisa ser acessível publicamente e terminar em .pmtiles. Uma verificação prévia será feita para confirmar a disponibilidade, o tipo e o tamanho aproximado do arquivo.",
+    "placeholder": "Informe a URL de download...",
+    "running": "Executando verificação prévia da URL: {{url}}",
+    "passed": "Verificação prévia aprovada. Nome do arquivo: {{filename}}, tamanho: {{size}} MB",
+    "failed": "Falha na verificação prévia: {{error}}",
+    "unknownError": "Ocorreu um erro desconhecido durante a verificação prévia."
+  },
+  "controls": {
+    "map": "Mapa",
+    "zoomIn": "Aproximar",
+    "zoomOut": "Afastar",
+    "resetBearing": "Apontar para o norte",
+    "enterFullscreen": "Entrar em tela cheia",
+    "exitFullscreen": "Sair da tela cheia",
+    "toggleAttribution": "Mostrar/ocultar atribuição"
+  }
+}

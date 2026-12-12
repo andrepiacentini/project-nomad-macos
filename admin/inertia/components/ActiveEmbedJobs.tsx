@@ -1,18 +1,20 @@
 import useEmbedJobs from '~/hooks/useEmbedJobs'
 import HorizontalBarChart from './HorizontalBarChart'
 import StyledSectionHeader from './StyledSectionHeader'
+import { useTranslation } from 'react-i18next'
 
 interface ActiveEmbedJobsProps {
   withHeader?: boolean
 }
 
 const ActiveEmbedJobs = ({ withHeader = false }: ActiveEmbedJobsProps) => {
+  const { t } = useTranslation('content')
   const { data: jobs } = useEmbedJobs()
 
   return (
     <>
       {withHeader && (
-        <StyledSectionHeader title="Processing Queue" className="mt-12 mb-4" />
+        <StyledSectionHeader title={t('embedJobs.title')} className="mt-12 mb-4" />
       )}
       <div className="space-y-4">
         {jobs && jobs.length > 0 ? (
@@ -35,7 +37,7 @@ const ActiveEmbedJobs = ({ withHeader = false }: ActiveEmbedJobsProps) => {
             </div>
           ))
         ) : (
-          <p className="text-gray-500">No files are currently being processed</p>
+          <p className="text-gray-500">{t('embedJobs.empty')}</p>
         )}
       </div>
     </>

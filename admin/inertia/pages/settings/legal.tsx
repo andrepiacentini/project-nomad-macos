@@ -1,17 +1,20 @@
 import { Head } from '@inertiajs/react'
 import SettingsLayout from '~/layouts/SettingsLayout'
+import { Trans, useTranslation } from 'react-i18next'
 
 export default function LegalPage() {
+  const { t } = useTranslation('legal')
   return (
     <SettingsLayout>
-      <Head title="Legal Notices | Project N.O.M.A.D." />
+      <Head title={t('pageTitle')} />
       <div className="xl:pl-72 w-full">
         <main className="px-12 py-6 max-w-4xl">
-          <h1 className="text-4xl font-semibold mb-8">Legal Notices</h1>
+          <h1 className="text-4xl font-semibold mb-8">{t('title')}</h1>
 
           {/* License Agreement */}
           <section className="mb-10">
-            <h2 className="text-2xl font-semibold mb-4">License Agreement</h2>
+            <h2 className="text-2xl font-semibold mb-4">{t('license.title')}</h2>
+            {/* The copyright notice and the Apache License text below stay in English: they are legal texts */}
             <p className="text-gray-700 mb-3">Copyright 2024-2026 Crosstalk Solutions, LLC</p>
             <p className="text-gray-700 mb-3">
               Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
@@ -32,39 +35,38 @@ export default function LegalPage() {
 
           {/* Third-Party Software */}
           <section className="mb-10">
-            <h2 className="text-2xl font-semibold mb-4">Third-Party Software Attribution</h2>
+            <h2 className="text-2xl font-semibold mb-4">{t('thirdParty.title')}</h2>
             <p className="text-gray-700 mb-4">
-              Project N.O.M.A.D. integrates the following open source projects. We are grateful to
-              their developers and communities:
+              {t('thirdParty.intro')}
             </p>
             <ul className="space-y-3 text-gray-700">
               <li>
-                <strong>Kiwix</strong> - Offline Wikipedia and content reader (GPL-3.0 License)
+                <strong>Kiwix</strong> - {t('thirdParty.projects.kiwix')} (GPL-3.0 License)
                 <br />
                 <a href="https://kiwix.org" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">https://kiwix.org</a>
               </li>
               <li>
-                <strong>Kolibri</strong> - Offline learning platform by Learning Equality (MIT License)
+                <strong>Kolibri</strong> - {t('thirdParty.projects.kolibri')} (MIT License)
                 <br />
                 <a href="https://learningequality.org/kolibri" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">https://learningequality.org/kolibri</a>
               </li>
               <li>
-                <strong>Ollama</strong> - Local large language model runtime (MIT License)
+                <strong>Ollama</strong> - {t('thirdParty.projects.ollama')} (MIT License)
                 <br />
                 <a href="https://ollama.com" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">https://ollama.com</a>
               </li>
               <li>
-                <strong>CyberChef</strong> - Data analysis and encoding toolkit by GCHQ (Apache 2.0 License)
+                <strong>CyberChef</strong> - {t('thirdParty.projects.cyberchef')} (Apache 2.0 License)
                 <br />
                 <a href="https://github.com/gchq/CyberChef" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">https://github.com/gchq/CyberChef</a>
               </li>
               <li>
-                <strong>FlatNotes</strong> - Self-hosted note-taking application (MIT License)
+                <strong>FlatNotes</strong> - {t('thirdParty.projects.flatnotes')} (MIT License)
                 <br />
                 <a href="https://github.com/dullage/flatnotes" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">https://github.com/dullage/flatnotes</a>
               </li>
               <li>
-                <strong>Qdrant</strong> - Vector search engine for AI knowledge base (Apache 2.0 License)
+                <strong>Qdrant</strong> - {t('thirdParty.projects.qdrant')} (Apache 2.0 License)
                 <br />
                 <a href="https://github.com/qdrant/qdrant" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">https://github.com/qdrant/qdrant</a>
               </li>
@@ -73,70 +75,62 @@ export default function LegalPage() {
 
           {/* Privacy Statement */}
           <section className="mb-10">
-            <h2 className="text-2xl font-semibold mb-4">Privacy Statement</h2>
+            <h2 className="text-2xl font-semibold mb-4">{t('privacy.title')}</h2>
             <p className="text-gray-700 mb-3">
-              Project N.O.M.A.D. is designed with privacy as a core principle:
+              {t('privacy.intro')}
             </p>
             <ul className="list-disc list-inside space-y-2 text-gray-700">
-              <li><strong>Zero Telemetry:</strong> N.O.M.A.D. does not collect, transmit, or store any usage data, analytics, or telemetry.</li>
-              <li><strong>Local-First:</strong> All your data, downloaded content, AI conversations, and notes remain on your device.</li>
-              <li><strong>No Accounts Required:</strong> N.O.M.A.D. operates without user accounts or authentication by default.</li>
-              <li><strong>Network Optional:</strong> An internet connection is only required to download content or updates. All installed features work fully offline.</li>
+              <li><Trans t={t} i18nKey="privacy.zeroTelemetry" components={{ strong: <strong /> }} /></li>
+              <li><Trans t={t} i18nKey="privacy.localFirst" components={{ strong: <strong /> }} /></li>
+              <li><Trans t={t} i18nKey="privacy.noAccounts" components={{ strong: <strong /> }} /></li>
+              <li><Trans t={t} i18nKey="privacy.networkOptional" components={{ strong: <strong /> }} /></li>
             </ul>
           </section>
 
           {/* Content Disclaimer */}
           <section className="mb-10">
-            <h2 className="text-2xl font-semibold mb-4">Content Disclaimer</h2>
+            <h2 className="text-2xl font-semibold mb-4">{t('content.title')}</h2>
             <p className="text-gray-700 mb-3">
-              Project N.O.M.A.D. provides tools to download and access content from third-party sources
-              including Wikipedia, Wikibooks, medical references, educational platforms, and other
-              publicly available resources.
+              {t('content.p1')}
             </p>
             <p className="text-gray-700 mb-3">
-              Crosstalk Solutions, LLC does not create, control, verify, or guarantee the accuracy,
-              completeness, or reliability of any third-party content. The inclusion of any content
-              does not constitute an endorsement.
+              {t('content.p2')}
             </p>
             <p className="text-gray-700">
-              Users are responsible for evaluating the appropriateness and accuracy of any content
-              they download and use.
+              {t('content.p3')}
             </p>
           </section>
 
           {/* Medical Disclaimer */}
           <section className="mb-10">
-            <h2 className="text-2xl font-semibold mb-4">Medical and Emergency Information Disclaimer</h2>
+            <h2 className="text-2xl font-semibold mb-4">{t('medical.title')}</h2>
             <p className="text-gray-700 mb-3">
-              Some content available through N.O.M.A.D. includes medical references, first aid guides,
-              and emergency preparedness information. This content is provided for general
-              informational purposes only.
+              {t('medical.p1')}
             </p>
             <p className="text-gray-700 mb-3 font-semibold">
-              This information is NOT a substitute for professional medical advice, diagnosis, or treatment.
+              {t('medical.notSubstitute')}
             </p>
             <ul className="list-disc list-inside space-y-2 text-gray-700 mb-3">
-              <li>Always seek the advice of qualified health providers with questions about medical conditions.</li>
-              <li>Never disregard professional medical advice or delay seeking it because of something you read in offline content.</li>
-              <li>In a medical emergency, call emergency services immediately if available.</li>
-              <li>Medical information may become outdated. Verify critical information with current professional sources when possible.</li>
+              <li>{t('medical.seekAdvice')}</li>
+              <li>{t('medical.neverDisregard')}</li>
+              <li>{t('medical.emergency')}</li>
+              <li>{t('medical.outdated')}</li>
             </ul>
           </section>
 
           {/* Data Storage Notice */}
           <section className="mb-10">
-            <h2 className="text-2xl font-semibold mb-4">Data Storage</h2>
+            <h2 className="text-2xl font-semibold mb-4">{t('storage.title')}</h2>
             <p className="text-gray-700 mb-3">
-              All data associated with Project N.O.M.A.D. is stored locally on your device:
+              {t('storage.intro')}
             </p>
             <ul className="list-disc list-inside space-y-2 text-gray-700">
-              <li><strong>Installation Directory:</strong> /opt/project-nomad</li>
-              <li><strong>Downloaded Content:</strong> /opt/project-nomad/storage</li>
-              <li><strong>Application Data:</strong> Stored in Docker volumes on your local system</li>
+              <li><strong>{t('storage.installDir')}</strong> /opt/project-nomad</li>
+              <li><strong>{t('storage.downloadedContent')}</strong> /opt/project-nomad/storage</li>
+              <li><strong>{t('storage.appData')}</strong> {t('storage.appDataValue')}</li>
             </ul>
             <p className="text-gray-700 mt-3">
-              You maintain full control over your data. Uninstalling N.O.M.A.D. or deleting these
-              directories will permanently remove all associated data.
+              {t('storage.control')}
             </p>
           </section>
 

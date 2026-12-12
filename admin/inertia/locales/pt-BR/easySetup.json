@@ -1,0 +1,154 @@
+{
+  "pageTitle": "Assistente de configuração fácil",
+  "noInternet": {
+    "title": "Sem conexão com a internet",
+    "wizardMessage": "Você precisa de uma conexão com a internet para continuar. Conecte-se à internet e tente novamente.",
+    "completeMessage": "Parece que você não está conectado à internet. Instalar apps e baixar conteúdo exige uma conexão com a internet."
+  },
+  "steps": {
+    "progress": "Progresso",
+    "apps": "Apps",
+    "maps": "Mapas",
+    "content": "Conteúdo",
+    "review": "Revisão"
+  },
+  "capabilities": {
+    "poweredBy": "Com tecnologia {{name}}",
+    "installed": "Instalado",
+    "features": {
+      "information": {
+        "wikipedia": "Wikipédia completa offline",
+        "medical": "Referências médicas e guias de primeiros socorros",
+        "diy": "Guias de conserto e tutoriais práticos",
+        "gutenberg": "Livros e literatura do Project Gutenberg"
+      },
+      "education": {
+        "khan": "Cursos de matemática e ciências da Khan Academy",
+        "k12": "Conteúdo curricular do ensino fundamental e médio",
+        "exercises": "Exercícios e questionários interativos",
+        "progress": "Acompanhamento do progresso dos alunos"
+      },
+      "ai": {
+        "private": "Conversas privadas que nunca saem do seu dispositivo",
+        "noInternet": "Não precisa de internet depois da configuração",
+        "help": "Tire dúvidas, receba ajuda para escrever e tenha ideias",
+        "localModels": "Roda no seu próprio hardware com modelos de IA locais"
+      },
+      "notes": {
+        "markdown": "Suporte a Markdown",
+        "local": "Todas as notas armazenadas localmente",
+        "noAccount": "Não exige conta"
+      },
+      "datatools": {
+        "encode": "Codificar/decodificar dados (Base64, hex etc.)",
+        "encryption": "Ferramentas de criptografia e hash",
+        "conversion": "Conversão de formatos de dados"
+      }
+    }
+  },
+  "step1": {
+    "title": "O que você quer que o NOMAD faça?",
+    "subtitle": "Selecione os recursos de que você precisa. Você pode adicionar mais depois.",
+    "allInstalled": "Todos os recursos disponíveis já estão instalados!",
+    "manageApps": "Gerenciar apps",
+    "coreCapabilities": "Recursos principais",
+    "additionalTools": "Ferramentas adicionais"
+  },
+  "step2": {
+    "title": "Escolha as regiões do mapa",
+    "subtitle": "Selecione coleções de regiões do mapa para baixar e usar offline. Você pode baixar mais regiões depois.",
+    "empty": "Nenhuma coleção de mapas disponível no momento."
+  },
+  "step3": {
+    "title": "Escolha o conteúdo",
+    "subtitleAiAndInfo": "Selecione modelos de IA e categorias de conteúdo para usar offline.",
+    "subtitleAi": "Selecione modelos de IA para baixar e usar offline.",
+    "subtitleInfo": "Selecione categorias de conteúdo para ter conhecimento offline.",
+    "subtitleNone": "Configure o conteúdo dos recursos selecionados.",
+    "aiModels": "Modelos de IA",
+    "aiModelsSubtitle": "Selecione modelos para baixar e usar IA offline",
+    "modelSize": "Tamanho: {{size}}",
+    "noModels": "Nenhum modelo de IA recomendado disponível no momento.",
+    "additionalContent": "Conteúdo adicional",
+    "additionalContentSubtitle": "Coleções selecionadas para consulta offline",
+    "noContentCapabilities": "Nenhum recurso baseado em conteúdo selecionado. Você pode pular esta etapa ou voltar e selecionar recursos que exigem conteúdo."
+  },
+  "step4": {
+    "title": "Revise suas seleções",
+    "subtitle": "Revise suas escolhas antes de iniciar a configuração.",
+    "noSelectionsTitle": "Nenhuma seleção feita",
+    "noSelectionsMessage": "Você não selecionou nada para instalar ou baixar. Volte para fazer suas seleções ou retorne à página inicial.",
+    "capabilitiesToInstall": "Recursos a instalar",
+    "mapCollectionsToDownload": "Coleções de mapas a baixar ({{count}})",
+    "contentCategories": "Categorias de conteúdo ({{count}})",
+    "fileCount_one": "({{count}} arquivo)",
+    "fileCount_other": "({{count}} arquivos)",
+    "noDownload": "Sem download",
+    "aiModelsToDownload": "Modelos de IA a baixar ({{count}})",
+    "readyTitle": "Pronto para começar",
+    "readyMessage": "Clique em \"Concluir configuração\" para começar a instalar apps e baixar conteúdo. Isso pode levar algum tempo, dependendo da sua conexão com a internet e do tamanho dos downloads."
+  },
+  "footer": {
+    "summary": "Selecionados: {{capabilities}}, {{maps}}, {{categories}}, {{models}}",
+    "capabilities_one": "{{count}} recurso",
+    "capabilities_other": "{{count}} recursos",
+    "mapRegions_one": "{{count}} região do mapa",
+    "mapRegions_other": "{{count}} regiões do mapa",
+    "contentCategories_one": "{{count}} categoria de conteúdo",
+    "contentCategories_other": "{{count}} categorias de conteúdo",
+    "aiModels_one": "{{count}} modelo de IA",
+    "aiModels_other": "{{count}} modelos de IA",
+    "cancelToHome": "Cancelar e voltar ao início",
+    "completeSetup": "Concluir configuração"
+  },
+  "notifications": {
+    "needInternet": "Você precisa de uma conexão com a internet para concluir a configuração.",
+    "completed": "Assistente de configuração concluído! Suas seleções estão sendo processadas.",
+    "error": "Ocorreu um erro durante a configuração. Alguns itens podem não ter sido processados."
+  },
+  "complete": {
+    "pageTitle": "Assistente de configuração fácil concluído",
+    "installActivity": "Atividade de instalação de apps",
+    "backgroundTitle": "Executando em segundo plano",
+    "backgroundMessage": "Fique à vontade para sair desta página a qualquer momento: as instalações de apps e os downloads continuarão em segundo plano! Observação: a Biblioteca de informações (se instalada) pode ficar indisponível até que todos os downloads iniciais terminem.",
+    "goHome": "Ir para o início"
+  },
+  "storage": {
+    "title": "Armazenamento",
+    "selectedAddition": "(+{{size}} selecionado)",
+    "current": "Atual ({{size}})",
+    "selected": "Selecionado (+{{size}})",
+    "exceeds": "Excede o espaço disponível em {{size}}",
+    "remaining": "{{size}} continuarão livres"
+  },
+  "collectionCard": {
+    "allDownloaded": "Todos os itens baixados",
+    "summary": "Itens: {{count}} | Tamanho: {{size}}"
+  },
+  "categoryCard": {
+    "tiersAvailable_one": "{{count}} nível disponível",
+    "tiersAvailable_other": "{{count}} níveis disponíveis",
+    "clickToChoose": " - Clique para escolher",
+    "sizeRange": "Tamanho: {{min}} - {{max}}"
+  },
+  "tierModal": {
+    "intro": "Selecione um nível de acordo com sua capacidade de armazenamento e suas necessidades. Os níveis mais altos incluem todo o conteúdo dos níveis mais baixos.",
+    "includes": "(inclui {{name}})",
+    "additionalResources_one": "{{count}} item adicional",
+    "additionalResources_other": "{{count}} itens adicionais",
+    "plusEverything": " (mais tudo de {{name}})",
+    "resourcesIncluded_one": "{{count}} item incluído",
+    "resourcesIncluded_other": "{{count}} itens incluídos",
+    "info": "Você pode mudar sua seleção a qualquer momento. Clique em Enviar para confirmar sua escolha."
+  },
+  "wikipedia": {
+    "subtitle": "Selecione o pacote da Wikipédia de sua preferência",
+    "downloadingMessage": "Baixando a Wikipédia... Isso pode demorar um pouco para pacotes maiores.",
+    "installed": "Instalado",
+    "selected": "Selecionado",
+    "downloading": "Baixando",
+    "noDownload": "Sem download",
+    "remove": "Remover Wikipédia",
+    "downloadSelected": "Baixar selecionado"
+  }
+}

@@ -6,6 +6,7 @@ import { DockerService } from '#services/docker_service'
 import { OllamaService } from '#services/ollama_service'
 import { createHash } from 'crypto'
 import logger from '@adonisjs/core/services/logger'
+import { t } from '../utils/i18n.js'
 
 export interface EmbedFileJobParams {
   filePath: string
@@ -207,7 +208,7 @@ export class EmbedFileJob {
         job,
         created: true,
         jobId,
-        message: `File queued for embedding: ${params.fileName}`,
+        message: t('rag.fileQueued', { fileName: params.fileName }),
       }
     } catch (error) {
       if (error.message && error.message.includes('job already exists')) {
@@ -217,7 +218,7 @@ export class EmbedFileJob {
           job: existing,
           created: false,
           jobId,
-          message: `Embedding job already exists for: ${params.fileName}`,
+          message: t('rag.jobAlreadyExists', { fileName: params.fileName }),
         }
       }
       throw error

@@ -1,0 +1,160 @@
+{
+  "pageTitle": "Benchmark do sistema",
+  "title": "Benchmark do sistema",
+  "subtitle": "Meça o desempenho do seu servidor e compare com a comunidade NOMAD",
+  "notAvailable": "N/D",
+  "types": {
+    "full": "Completo",
+    "system": "Sistema",
+    "ai": "IA"
+  },
+  "progress": {
+    "startingMessage": "Iniciando o benchmark... Isso leva de 2 a 5 minutos.",
+    "startingStage": "Iniciando",
+    "completedMessage": "Benchmark concluído!",
+    "completedStage": "Concluído",
+    "failedMessage": "Falha no benchmark",
+    "errorStage": "Erro"
+  },
+  "stages": {
+    "detectingHardware": {
+      "message": "Detectando o hardware do sistema...",
+      "label": "Detectando hardware"
+    },
+    "runningCpu": {
+      "message": "Executando o benchmark de CPU (30 s)...",
+      "label": "Benchmark de CPU"
+    },
+    "runningMemory": {
+      "message": "Executando o benchmark de memória...",
+      "label": "Benchmark de memória"
+    },
+    "runningDiskRead": {
+      "message": "Executando o benchmark de leitura de disco (30 s)...",
+      "label": "Teste de leitura de disco"
+    },
+    "runningDiskWrite": {
+      "message": "Executando o benchmark de gravação de disco (30 s)...",
+      "label": "Teste de gravação de disco"
+    },
+    "downloadingAiModel": {
+      "message": "Baixando o modelo de IA do benchmark (somente na primeira execução)...",
+      "label": "Baixando modelo de IA"
+    },
+    "runningAi": {
+      "message": "Executando o benchmark de inferência de IA...",
+      "label": "Teste de inferência de IA"
+    },
+    "calculatingScore": {
+      "message": "Calculando a pontuação NOMAD...",
+      "label": "Calculando pontuação"
+    }
+  },
+  "errors": {
+    "updateBuilderTag": "Falha ao atualizar a Builder Tag",
+    "submit": "Falha ao enviar o benchmark",
+    "alreadySubmitted": "Já foi enviado um benchmark deste sistema com pontuação igual ou maior."
+  },
+  "run": {
+    "title": "Executar benchmark",
+    "running": "Executando o benchmark...",
+    "failedTitle": "Falha no benchmark",
+    "aiRequiredTitle": "{{name}} necessário",
+    "aiRequiredMessage": "O benchmark completo exige que o {{name}} esteja instalado. Instale-o para medir toda a capacidade do seu NOMAD e compartilhar os resultados com a comunidade.",
+    "goToApps": "Ir para Apps e instalar o {{name}} →",
+    "description": "Execute um benchmark para medir o desempenho de CPU, memória, disco e inferência de IA do seu sistema. O benchmark leva cerca de 2 a 5 minutos para terminar.",
+    "full": "Executar benchmark completo",
+    "systemOnly": "Somente sistema",
+    "aiOnly": "Somente IA",
+    "aiMustBeInstalled": "O {{name}} precisa estar instalado para executar o benchmark de IA",
+    "aiNotInstalledNote": "<note>Observação:</note> o {{name}} não está instalado. <link>Instale-o</link> para executar benchmarks completos e compartilhar os resultados com a comunidade."
+  },
+  "score": {
+    "title": "Pontuação NOMAD",
+    "outOf100": "de 100",
+    "description": "Sua pontuação NOMAD é uma média ponderada de todos os resultados do benchmark."
+  },
+  "share": {
+    "title": "Compartilhar com a comunidade",
+    "description": "Compartilhe seu benchmark no ranking da comunidade. Escolha uma Builder Tag para garantir seu lugar ou compartilhe anonimamente.",
+    "yourBuilderTag": "Sua Builder Tag",
+    "anonymously": "Compartilhar anonimamente (nenhuma Builder Tag aparece no ranking)",
+    "submitting": "Enviando...",
+    "button": "Compartilhar com a comunidade",
+    "failedTitle": "Falha no envio",
+    "partialTitle": "Benchmark parcial",
+    "partialMessage": "Este benchmark do tipo {{type}} não pode ser compartilhado com a comunidade. Execute um benchmark completo com o {{name}} instalado para compartilhar seus resultados.",
+    "sharedTitle": "Compartilhado com a comunidade",
+    "sharedMessage": "Seu benchmark foi enviado para o ranking da comunidade. Obrigado por contribuir!",
+    "viewLeaderboard": "Ver o ranking →"
+  },
+  "performance": {
+    "title": "Desempenho do sistema",
+    "cpu": "CPU",
+    "memory": "Memória",
+    "diskRead": "Leitura de disco",
+    "diskWrite": "Gravação de disco"
+  },
+  "ai": {
+    "title": "Desempenho de IA",
+    "score": "Pontuação de IA",
+    "tokensPerSecond": "Tokens por segundo",
+    "tokensPerSecondTooltip": "A velocidade com que a IA gera texto. Quanto maior, melhor. Acima de 30 tokens/s a resposta parece ágil; acima de 60, instantânea.",
+    "timeToFirstToken": "Tempo até o primeiro token",
+    "timeToFirstTokenTooltip": "Quão rápido a IA começa a responder depois que você envia uma mensagem. Quanto menor, melhor. Abaixo de 500 ms parece instantâneo.",
+    "noDataTitle": "Sem dados de benchmark de IA",
+    "noDataMessage": "Execute um benchmark completo ou somente de IA para medir o desempenho de inferência de IA."
+  },
+  "hardware": {
+    "title": "Informações de hardware",
+    "processor": "Processador",
+    "model": "Modelo",
+    "cores": "Núcleos",
+    "threads": "Threads",
+    "system": "Sistema",
+    "ram": "RAM",
+    "diskType": "Tipo de disco",
+    "gpu": "GPU",
+    "notDetected": "Não detectada"
+  },
+  "details": {
+    "title": "Detalhes do benchmark",
+    "benchmarkId": "ID do benchmark",
+    "type": "Tipo",
+    "date": "Data",
+    "rawScores": "Pontuações brutas",
+    "cpuScore": "Pontuação de CPU",
+    "memoryScore": "Pontuação de memória",
+    "diskReadScore": "Pontuação de leitura de disco",
+    "diskWriteScore": "Pontuação de gravação de disco",
+    "aiTokensPerSec": "Tokens/s de IA",
+    "aiTimeToFirstToken": "Tempo até o primeiro token da IA",
+    "info": "Informações do benchmark",
+    "fullBenchmarkId": "ID completo do benchmark",
+    "benchmarkType": "Tipo de benchmark",
+    "runDate": "Data de execução",
+    "builderTag": "Builder Tag",
+    "notSet": "Não definida",
+    "aiModelUsed": "Modelo de IA usado",
+    "submittedToRepository": "Enviado ao repositório",
+    "repositoryId": "ID no repositório"
+  },
+  "history": {
+    "title": "Histórico de benchmarks",
+    "recorded_one": "{{count}} benchmark registrado",
+    "recorded_other": "{{count}} benchmarks registrados",
+    "date": "Data",
+    "type": "Tipo",
+    "score": "Pontuação",
+    "builderTag": "Builder Tag",
+    "shared": "Compartilhado"
+  },
+  "empty": {
+    "title": "Nenhum resultado de benchmark",
+    "message": "Execute seu primeiro benchmark para ver as pontuações de desempenho do seu servidor."
+  },
+  "builderTag": {
+    "randomize": "Gerar aleatoriamente",
+    "yourTag": "Sua Builder Tag:"
+  }
+}

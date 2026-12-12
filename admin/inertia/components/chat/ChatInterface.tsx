@@ -10,6 +10,8 @@ import api from '~/lib/api'
 import { DEFAULT_QUERY_REWRITE_MODEL } from '../../../constants/ollama'
 import { useNotifications } from '~/context/NotificationContext'
 import { usePage } from '@inertiajs/react'
+import { Trans, useTranslation } from 'react-i18next'
+import { serviceDisplayName } from '~/lib/serviceText'
 
 interface ChatInterfaceProps {
   messages: ChatMessage[]
@@ -30,6 +32,7 @@ export default function ChatInterface({
   chatSuggestionsLoading = false,
   rewriteModelAvailable = false
 }: ChatInterfaceProps) {
+  const { t } = useTranslation('chat')
   const { aiAssistantName } = usePage<{ aiAssistantName: string }>().props
   const { addNotification } = useNotifications()
   const [input, setInput] = useState('')
@@ -42,9 +45,9 @@ export default function ChatInterface({
     setIsDownloading(true)
     try {
       await api.downloadModel(DEFAULT_QUERY_REWRITE_MODEL)
-      addNotification({ type: 'success', message: 'Model download queued' })
+      addNotification({ type: 'success', message: t('interface.downloadQueued') })
     } catch (error) {
-      addNotification({ type: 'error', message: 'Failed to queue model download' })
+      addNotification({ type: 'error', message: t('interface.downloadFailed') })
     } finally {
       setIsDownloading(false)
       setDownloadDialogOpen(false)
@@ -91,13 +94,13 @@ export default function ChatInterface({
           <div className="h-full flex items-center justify-center">
             <div className="text-center max-w-md">
               <IconWand className="h-16 w-16 text-desert-green mx-auto mb-4 opacity-50" />
-              <h3 className="text-lg font-medium text-gray-700 mb-2">Start a conversation</h3>
+              <h3 className="text-lg font-medium text-gray-700 mb-2">{t('interface.emptyTitle')}</h3>
               <p className="text-gray-500 text-sm">
-                Interact with your installed language models directly in the Command Center.
+                {t('interface.emptyDescription')}
               </p>
               {chatSuggestionsEnabled && chatSuggestions && chatSuggestions.length > 0 && !chatSuggestionsLoading && (
                 <div className="mt-8">
-                  <h4 className="text-sm font-medium text-gray-600 mb-2">Suggestions:</h4>
+                  <h4 className="text-sm font-medium text-gray-600 mb-2">{t('interface.suggestions')}</h4>
                   <div className="flex flex-col gap-2">
                     {chatSuggestions.map((suggestion, index) => (
                       <button
@@ -118,10 +121,10 @@ export default function ChatInterface({
                 </div>
               )}
               {/* Display bouncing dots while loading suggestions */}
-              {chatSuggestionsEnabled && chatSuggestionsLoading && <BouncingDots text="Thinking" containerClassName="mt-8" />}
+              {chatSuggestionsEnabled && chatSuggestionsLoading && <BouncingDots text={t('interface.thinking')} containerClassName="mt-8" />}
               {!chatSuggestionsEnabled && (
                 <div className="mt-8 text-sm text-gray-500">
-                  Need some inspiration? Enable chat suggestions in settings to get started with example prompts.
+                  {t('interface.suggestionsHint')}
                 </div>
               )}
             </div>
@@ -145,7 +148,7 @@ export default function ChatInterface({
               <div className="flex gap-4 justify-start">
                 <ChatAssistantAvatar />
                 <div className="max-w-[70%] rounded-lg px-4 py-3 bg-gray-100 text-gray-800">
-                  <BouncingDots text="Thinking" />
+                  <BouncingDots text={t('interface.thinking')} />
                 </div>
               </div>
             )}
@@ -162,7 +165,7 @@ export default function ChatInterface({
               value={input}
               onChange={handleInput}
               onKeyDown={handleKeyDown}
-              placeholder={`Type your message to ${aiAssistantName}... (Shift+Enter for new line)`}
+              placeholder={t('interface.placeholder', { name: serviceDisplayName(aiAssistantName) })}
               className="w-full resize-none rounded-lg border border-gray-300 px-4 py-3 pr-12 focus:outline-none focus:ring-2 focus:ring-desert-green focus:border-transparent disabled:bg-gray-50 disabled:text-gray-500"
               rows={1}
               disabled={isLoading}
@@ -172,6 +175,7 @@ export default function ChatInterface({
           <button
             type="submit"
             disabled={!input.trim() || isLoading}
+            aria-label={t('interface.send')}
             className={classNames(
               'p-3 rounded-lg transition-all duration-200 flex-shrink-0 mb-2',
               !input.trim() || isLoading
@@ -188,21 +192,26 @@ export default function ChatInterface({
         </form>
         {!rewriteModelAvailable && (
           <div className="text-sm text-gray-500 mt-2">
-            The {DEFAULT_QUERY_REWRITE_MODEL} model is not installed. Consider{' '}
-            <button
-              onClick={() => setDownloadDialogOpen(true)}
-              className="text-desert-green underline hover:text-desert-green/80 cursor-pointer"
-            >
-              downloading it
-            </button>{' '}
-            for improved retrieval-augmented generation (RAG) performance.
+            <Trans
+              t={t}
+              i18nKey="interface.rewriteModelMissing"
+              values={{ model: DEFAULT_QUERY_REWRITE_MODEL }}
+              components={{
+                link: (
+                  <button
+                    onClick={() => setDownloadDialogOpen(true)}
+                    className="text-desert-green underline hover:text-desert-green/80 cursor-pointer"
+                  />
+                ),
+              }}
+            />
           </div>
         )}
         <StyledModal
           open={downloadDialogOpen}
-          title={`Download ${DEFAULT_QUERY_REWRITE_MODEL}?`}
-          confirmText="Download"
-          cancelText="Cancel"
+          title={t('interface.downloadTitle', { model: DEFAULT_QUERY_REWRITE_MODEL })}
+          confirmText={t('actions.download', { ns: 'common' })}
+          cancelText={t('actions.cancel', { ns: 'common' })}
           confirmIcon='IconDownload'
           confirmVariant='primary'
           confirmLoading={isDownloading}
@@ -211,9 +220,12 @@ export default function ChatInterface({
           onClose={() => setDownloadDialogOpen(false)}
         >
           <p className="text-gray-700">
-            This will dispatch a background download job for{' '}
-            <span className="font-mono font-medium">{DEFAULT_QUERY_REWRITE_MODEL}</span> and may take some time to complete. The model
-            will be used to rewrite queries for improved RAG retrieval performance.
+            <Trans
+              t={t}
+              i18nKey="interface.downloadBody"
+              values={{ model: DEFAULT_QUERY_REWRITE_MODEL }}
+              components={{ model: <span className="font-mono font-medium" /> }}
+            />
           </p>
         </StyledModal>
       </div>

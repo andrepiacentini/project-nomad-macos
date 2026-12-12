@@ -10,6 +10,8 @@ import { IconX } from '@tabler/icons-react'
 import { useModals } from '~/context/ModalContext'
 import StyledModal from '../StyledModal'
 import ActiveEmbedJobs from '~/components/ActiveEmbedJobs'
+import { useTranslation } from 'react-i18next'
+import { serviceDisplayName } from '~/lib/serviceText'
 
 interface KnowledgeBaseModalProps {
   aiAssistantName?: string
@@ -22,6 +24,8 @@ function sourceToDisplayName(source: string): string {
 }
 
 export default function KnowledgeBaseModal({ aiAssistantName = "AI Assistant", onClose }: KnowledgeBaseModalProps) {
+  const { t } = useTranslation('chat')
+  const assistantName = serviceDisplayName(aiAssistantName)
   const { addNotification } = useNotifications()
   const [files, setFiles] = useState<File[]>([])
   const [confirmDeleteSource, setConfirmDeleteSource] = useState<string | null>(null)
@@ -40,7 +44,7 @@ export default function KnowledgeBaseModal({ aiAssistantName = "AI Assistant", o
     onSuccess: (data) => {
       addNotification({
         type: 'success',
-        message: data?.message || 'Document uploaded and queued for processing',
+        message: data?.message || t('knowledgeBase.uploadSuccess'),
       })
       setFiles([])
       if (fileUploaderRef.current) {
@@ -50,7 +54,7 @@ export default function KnowledgeBaseModal({ aiAssistantName = "AI Assistant", o
     onError: (error: any) => {
       addNotification({
         type: 'error',
-        message: error?.message || 'Failed to upload document',
+        message: error?.message || t('knowledgeBase.uploadFailed'),
       })
     },
   })
@@ -58,12 +62,12 @@ export default function KnowledgeBaseModal({ aiAssistantName = "AI Assistant", o
   const deleteMutation = useMutation({
     mutationFn: (source: string) => api.deleteRAGFile(source),
     onSuccess: () => {
-      addNotification({ type: 'success', message: 'File removed from knowledge base.' })
+      addNotification({ type: 'success', message: t('knowledgeBase.deleteSuccess') })
       setConfirmDeleteSource(null)
       queryClient.invalidateQueries({ queryKey: ['storedFiles'] })
     },
     onError: (error: any) => {
-      addNotification({ type: 'error', message: error?.message || 'Failed to delete file.' })
+      addNotification({ type: 'error', message: error?.message || t('knowledgeBase.deleteFailed') })
       setConfirmDeleteSource(null)
     },
   })
@@ -73,13 +77,13 @@ export default function KnowledgeBaseModal({ aiAssistantName = "AI Assistant", o
     onSuccess: (data) => {
       addNotification({
         type: 'success',
-        message: data?.message || 'Storage synced successfully. If new files were found, they have been queued for processing.',
+        message: data?.message || t('knowledgeBase.syncSuccess'),
       })
     },
     onError: (error: any) => {
       addNotification({
         type: 'error',
-        message: error?.message || 'Failed to sync storage',
+        message: error?.message || t('knowledgeBase.syncFailed'),
       })
     },
   })
@@ -93,7 +97,7 @@ export default function KnowledgeBaseModal({ aiAssistantName = "AI Assistant", o
   const handleConfirmSync = () => {
     openModal(
       <StyledModal
-        title='Confirm Sync?'
+        title={t('knowledgeBase.syncConfirmTitle')}
         onConfirm={() => {
           syncMutation.mutate()
           closeModal(
@@ -102,13 +106,12 @@ export default function KnowledgeBaseModal({ aiAssistantName = "AI Assistant", o
         }}
         onCancel={() => closeModal("confirm-sync-modal")}
         open={true}
-        confirmText='Confirm Sync'
-        cancelText='Cancel'
+        confirmText={t('knowledgeBase.syncConfirm')}
+        cancelText={t('actions.cancel', { ns: 'common' })}
         confirmVariant='primary'
       >
         <p className='text-gray-700'>
-          This will scan the NOMAD's storage directories for any new files and queue them for processing. This is useful if you've manually added files to the storage or want to ensure everything is up to date.
-          This may cause a temporary increase in resource usage if new files are found and being processed. Are you sure you want to proceed?
+          {t('knowledgeBase.syncConfirmBody')}
         </p>
       </StyledModal>,
       "confirm-sync-modal"
@@ -119,10 +122,11 @@ export default function KnowledgeBaseModal({ aiAssistantName = "AI Assistant", o
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm transition-opacity">
       <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         <div className="flex items-center justify-between p-6 border-b border-gray-200 shrink-0">
-          <h2 className="text-2xl font-semibold text-gray-800">Knowledge Base</h2>
+          <h2 className="text-2xl font-semibold text-gray-800">{t('knowledgeBase.title')}</h2>
           <button
             onClick={onClose}
             className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            aria-label={t('knowledgeBase.close')}
           >
             <IconX className="h-6 w-6 text-gray-500" />
           </button>
@@ -147,13 +151,13 @@ export default function KnowledgeBaseModal({ aiAssistantName = "AI Assistant", o
                   disabled={files.length === 0 || uploadMutation.isPending}
                   loading={uploadMutation.isPending}
                 >
-                  Upload
+                  {t('knowledgeBase.upload')}
                 </StyledButton>
               </div>
             </div>
             <div className="border-t bg-white p-6">
               <h3 className="text-lg font-semibold text-desert-green mb-4">
-                Why upload documents to your Knowledge Base?
+                {t('knowledgeBase.whyTitle')}
               </h3>
               <div className="space-y-3">
                 <div className="flex items-start gap-3">
@@ -162,14 +166,10 @@ export default function KnowledgeBaseModal({ aiAssistantName = "AI Assistant", o
                   </div>
                   <div>
                     <p className="font-medium text-desert-stone-dark">
-                      {aiAssistantName} Knowledge Base Integration
+                      {t('knowledgeBase.integrationTitle', { name: assistantName })}
                     </p>
                     <p className="text-sm text-desert-stone">
-                      When you upload documents to your Knowledge Base, NOMAD processes and embeds
-                      the content, making it directly accessible to {aiAssistantName}. This allows{' '}
-                      {aiAssistantName} to reference your specific documents during conversations,
-                      providing more accurate and personalized responses based on your uploaded
-                      data.
+                      {t('knowledgeBase.integrationBody', { name: assistantName })}
                     </p>
                   </div>
                 </div>
@@ -179,13 +179,10 @@ export default function KnowledgeBaseModal({ aiAssistantName = "AI Assistant", o
                   </div>
                   <div>
                     <p className="font-medium text-desert-stone-dark">
-                      Enhanced Document Processing with OCR
+                      {t('knowledgeBase.ocrTitle')}
                     </p>
                     <p className="text-sm text-desert-stone">
-                      NOMAD includes built-in Optical Character Recognition (OCR) capabilities,
-                      allowing it to extract text from image-based documents such as scanned PDFs or
-                      photos. This means that even if your documents are not in a standard text
-                      format, NOMAD can still process and embed their content for AI access.
+                      {t('knowledgeBase.ocrBody')}
                     </p>
                   </div>
                 </div>
@@ -195,11 +192,10 @@ export default function KnowledgeBaseModal({ aiAssistantName = "AI Assistant", o
                   </div>
                   <div>
                     <p className="font-medium text-desert-stone-dark">
-                      Information Library Integration
+                      {t('knowledgeBase.libraryTitle')}
                     </p>
                     <p className="text-sm text-desert-stone">
-                      NOMAD will automatically discover and extract any content you save to your
-                      Information Library (if installed), making it instantly available to {aiAssistantName} without any extra steps.
+                      {t('knowledgeBase.libraryBody', { name: assistantName })}
                     </p>
                   </div>
                 </div>
@@ -212,7 +208,7 @@ export default function KnowledgeBaseModal({ aiAssistantName = "AI Assistant", o
 
           <div className="my-12">
             <div className='flex items-center justify-between mb-6'>
-              <StyledSectionHeader title="Stored Knowledge Base Files" className='!mb-0' />
+              <StyledSectionHeader title={t('knowledgeBase.storedFiles')} className='!mb-0' />
               <StyledButton
                 variant="secondary"
                 size="md"
@@ -221,7 +217,7 @@ export default function KnowledgeBaseModal({ aiAssistantName = "AI Assistant", o
                 disabled={syncMutation.isPending || uploadMutation.isPending}
                 loading={syncMutation.isPending || uploadMutation.isPending}
               >
-                Sync Storage
+                {t('knowledgeBase.syncStorage')}
               </StyledButton>
             </div>
             <StyledTable<{ source: string }>
@@ -230,7 +226,7 @@ export default function KnowledgeBaseModal({ aiAssistantName = "AI Assistant", o
               columns={[
                 {
                   accessor: 'source',
-                  title: 'File Name',
+                  title: t('knowledgeBase.fileName'),
                   render(record) {
                     return <span className="text-gray-700">{sourceToDisplayName(record.source)}</span>
                   },
@@ -244,14 +240,14 @@ export default function KnowledgeBaseModal({ aiAssistantName = "AI Assistant", o
                     if (isConfirming) {
                       return (
                         <div className="flex items-center gap-2 justify-end">
-                          <span className="text-sm text-gray-600">Remove from knowledge base?</span>
+                          <span className="text-sm text-gray-600">{t('knowledgeBase.removeConfirm')}</span>
                           <StyledButton
                             variant='danger'
                             size='sm'
                             onClick={() => deleteMutation.mutate(record.source)}
                             disabled={isDeleting}
                           >
-                            {isDeleting ? 'Deleting…' : 'Confirm'}
+                            {isDeleting ? t('knowledgeBase.deleting') : t('actions.confirm', { ns: 'common' })}
                           </StyledButton>
                           <StyledButton
                             variant='ghost'
@@ -259,7 +255,7 @@ export default function KnowledgeBaseModal({ aiAssistantName = "AI Assistant", o
                             onClick={() => setConfirmDeleteSource(null)}
                             disabled={isDeleting}
                           >
-                            Cancel
+                            {t('actions.cancel', { ns: 'common' })}
                           </StyledButton>
                         </div>
                       )
@@ -273,7 +269,7 @@ export default function KnowledgeBaseModal({ aiAssistantName = "AI Assistant", o
                           onClick={() => setConfirmDeleteSource(record.source)}
                           disabled={deleteMutation.isPending}
                           loading={deleteMutation.isPending && confirmDeleteSource === record.source}
-                        >Delete</StyledButton>
+                        >{t('actions.delete', { ns: 'common' })}</StyledButton>
                       </div>
                     )
                   },

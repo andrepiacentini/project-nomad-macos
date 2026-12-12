@@ -5,6 +5,7 @@ import { createSessionSchema, updateSessionSchema, addMessageSchema } from '#val
 import KVStore from '#models/kv_store'
 import { SystemService } from '#services/system_service'
 import { SERVICE_NAMES } from '../../constants/service_names.js'
+import { t } from '../utils/i18n.js'
 
 @inject()
 export default class ChatsController {
@@ -13,7 +14,7 @@ export default class ChatsController {
   async inertia({ inertia, response }: HttpContext) {
     const aiAssistantInstalled = await this.systemService.checkServiceInstalled(SERVICE_NAMES.OLLAMA)
     if (!aiAssistantInstalled) {
-      return response.status(404).json({ error: 'AI Assistant service not installed' })
+      return response.status(404).json({ error: t('chat.aiNotInstalled') })
     }
     
     const chatSuggestionsEnabled = await KVStore.getValue('chat.suggestionsEnabled')
@@ -33,7 +34,7 @@ export default class ChatsController {
     const session = await this.chatService.getSession(sessionId)
 
     if (!session) {
-      return response.status(404).json({ error: 'Session not found' })
+      return response.status(404).json({ error: t('chat.sessionNotFound') })
     }
 
     return session
@@ -46,7 +47,7 @@ export default class ChatsController {
       return response.status(201).json(session)
     } catch (error) {
       return response.status(500).json({
-        error: error instanceof Error ? error.message : 'Failed to create session',
+        error: error instanceof Error ? error.message : t('chat.createSessionFailed'),
       })
     }
   }
@@ -57,7 +58,7 @@ export default class ChatsController {
       return response.status(200).json({ suggestions })
     } catch (error) {
       return response.status(500).json({
-        error: error instanceof Error ? error.message : 'Failed to get suggestions',
+        error: error instanceof Error ? error.message : t('chat.suggestionsFailed'),
       })
     }
   }
@@ -70,7 +71,7 @@ export default class ChatsController {
       return session
     } catch (error) {
       return response.status(500).json({
-        error: error instanceof Error ? error.message : 'Failed to update session',
+        error: error instanceof Error ? error.message : t('chat.updateSessionFailed'),
       })
     }
   }
@@ -82,7 +83,7 @@ export default class ChatsController {
       return response.status(204)
     } catch (error) {
       return response.status(500).json({
-        error: error instanceof Error ? error.message : 'Failed to delete session',
+        error: error instanceof Error ? error.message : t('chat.deleteSessionFailed'),
       })
     }
   }
@@ -95,7 +96,7 @@ export default class ChatsController {
       return response.status(201).json(message)
     } catch (error) {
       return response.status(500).json({
-        error: error instanceof Error ? error.message : 'Failed to add message',
+        error: error instanceof Error ? error.message : t('chat.addMessageFailed'),
       })
     }
   }
@@ -106,7 +107,7 @@ export default class ChatsController {
       return response.status(200).json(result)
     } catch (error) {
       return response.status(500).json({
-        error: error instanceof Error ? error.message : 'Failed to delete all sessions',
+        error: error instanceof Error ? error.message : t('chat.deleteAllFailed'),
       })
     }
   }

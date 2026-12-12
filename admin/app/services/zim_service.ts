@@ -28,6 +28,7 @@ import { RunDownloadJob } from '#jobs/run_download_job'
 import { SERVICE_NAMES } from '../../constants/service_names.js'
 import { CollectionManifestService } from './collection_manifest_service.js'
 import type { CategoryWithStatus } from '../../types/collections.js'
+import { t } from '../utils/i18n.js'
 
 const ZIM_MIME_TYPES = ['application/x-zim', 'application/x-openzim', 'application/octet-stream']
 // library.kiwix.org serves the OPDS catalog to scripts; browse.library.kiwix.org now answers with a
@@ -568,7 +569,7 @@ export class ZimService {
 
     // If same as currently installed, no action needed
     if (currentSelection?.option_id === optionId && currentSelection.status === 'installed') {
-      return { success: true, message: 'Already installed' }
+      return { success: true, message: t('zim.wikipediaAlreadyInstalled') }
     }
 
     // Handle "none" option - delete current Wikipedia file and update DB
@@ -606,7 +607,7 @@ export class ZimService {
           logger.error(`[ZimService] Failed to restart Kiwix after Wikipedia removal:`, error)
         })
 
-      return { success: true, message: 'Wikipedia removed' }
+      return { success: true, message: t('zim.wikipediaRemoved') }
     }
 
     // Start download for the new Wikipedia option
@@ -617,7 +618,7 @@ export class ZimService {
     // Check if already downloading
     const existingJob = await RunDownloadJob.getByUrl(selectedOption.url)
     if (existingJob) {
-      return { success: false, message: 'Download already in progress' }
+      return { success: false, message: t('zim.wikipediaDownloadInProgress') }
     }
 
     // Extract filename from URL
@@ -671,7 +672,7 @@ export class ZimService {
     return {
       success: true,
       jobId: result.job.id,
-      message: 'Download started',
+      message: t('zim.wikipediaDownloadStarted'),
     }
   }
 
