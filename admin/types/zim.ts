@@ -54,6 +54,13 @@ export type RawListRemoteZimFilesResponse = {
   }
 }
 
+/** A language offered by the Kiwix catalog. `code` is ISO 639-3 (e.g. "por", "eng"). */
+export type RemoteZimLanguage = {
+  code: string
+  name: string
+  count: number
+}
+
 export type RemoteZimFileEntry = {
   id: string
   title: string

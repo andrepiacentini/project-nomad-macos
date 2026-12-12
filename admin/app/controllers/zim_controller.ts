@@ -20,8 +20,12 @@ export default class ZimController {
 
   async listRemote({ request }: HttpContext) {
     const payload = await request.validateUsing(listRemoteZimValidator)
-    const { start = 0, count = 12, query } = payload
-    return await this.zimService.listRemote({ start, count, query })
+    const { start = 0, count = 12, query, lang } = payload
+    return await this.zimService.listRemote({ start, count, query, lang })
+  }
+
+  async listRemoteLanguages({}: HttpContext) {
+    return await this.zimService.listRemoteLanguages()
   }
 
   async downloadRemote({ request }: HttpContext) {
