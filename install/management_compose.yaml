@@ -20,6 +20,9 @@ services:
       - ./entrypoint.sh:/usr/local/bin/entrypoint.sh
       - ./wait-for-it.sh:/usr/local/bin/wait-for-it.sh
       - nomad-update-shared:/app/update-shared # Shared volume for update communication
+      # macOS: host disk info from the launchd collector (lives outside storage, see install_nomad.sh).
+      # On Linux this is an unused empty folder next to compose.yml.
+      - ${NOMAD_DISK_INFO_DIR:-./host-disk-info}:/app/host-disk-info:ro
     environment:
       - NODE_ENV=production
       - PORT=8080
@@ -40,6 +43,8 @@ services:
       - NOMAD_PLATFORM=${NOMAD_PLATFORM:-linux}
       # Host path of the storage mount above; the admin uses it to bind child apps (Kiwix, Qdrant...) to the same place
       - NOMAD_STORAGE_PATH=${NOMAD_HOME:-/opt/project-nomad}/storage
+      # Where the admin reads host disk info; Linux keeps the disk-collector sidecar's file in storage
+      - NOMAD_DISK_INFO_FILE=${NOMAD_DISK_INFO_FILE:-/app/storage/nomad-disk-info.json}
     depends_on:
       mysql:
         condition: service_healthy

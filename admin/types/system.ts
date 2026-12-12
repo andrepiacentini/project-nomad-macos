@@ -34,6 +34,12 @@ export type LSBlockDevice = {
   rota: boolean | null
   tran: string | null
   children?: LSBlockDevice[]
+  /** macOS collector only: volume name(s) users know the disk by, e.g. "Macintosh HD" */
+  label?: string
+  /** macOS collector only: true for external drives (USB, Thunderbolt) */
+  external?: boolean
+  /** macOS collector only: true for drives that can be ejected */
+  removable?: boolean
 }
 
 export type NomadDiskInfoRaw = {
@@ -52,6 +58,12 @@ export type NomadDiskInfoRaw = {
 
 export type NomadDiskInfo = {
   name: string
+  /** Friendly name when the collector provides one (macOS); empty otherwise */
+  label: string
+  external: boolean
+  removable: boolean
+  /** The disk that holds NOMAD's storage folder (NOMAD_STORAGE_PATH) */
+  holdsNomadStorage: boolean
   model: string
   vendor: string
   rota: boolean

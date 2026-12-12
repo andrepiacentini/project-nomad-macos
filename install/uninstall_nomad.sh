@@ -129,6 +129,13 @@ uninstall_macos_extras() {
     echo "Disk collector launchd job removed."
   fi
 
+  # Remove the collector's script, logs and disk info JSON (no user data lives here)
+  local disk_info_dir="${HOME}/Library/Application Support/project-nomad"
+  if [[ -d "$disk_info_dir" ]]; then
+    rm -rf "$disk_info_dir"
+    echo "Disk collector files removed."
+  fi
+
   # Offer to uninstall Ollama
   read -p "Do you want to uninstall Ollama? (y/N): " uninstall_ollama_choice
   case "$uninstall_ollama_choice" in
