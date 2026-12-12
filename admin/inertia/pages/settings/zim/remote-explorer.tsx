@@ -21,7 +21,7 @@ import useInternetStatus from '~/hooks/useInternetStatus'
 import Alert from '~/components/Alert'
 import useServiceInstalledStatus from '~/hooks/useServiceInstalledStatus'
 import Input from '~/components/inputs/Input'
-import { IconSearch, IconBooks } from '@tabler/icons-react'
+import { IconSearch, IconBooks, IconLanguage } from '@tabler/icons-react'
 import useDebounce from '~/hooks/useDebounce'
 import CategoryCard from '~/components/CategoryCard'
 import TierSelectionModal from '~/components/TierSelectionModal'
@@ -34,6 +34,10 @@ import { SERVICE_NAMES } from '../../../../constants/service_names'
 
 const CURATED_CATEGORIES_KEY = 'curated-categories'
 const WIKIPEDIA_STATE_KEY = 'wikipedia-state'
+const REMOTE_LANGUAGES_KEY = 'remote-zim-languages'
+const LANGUAGE_STORAGE_KEY = 'nomad:kiwix-language'
+const DEFAULT_LANGUAGE = 'eng'
+const ALL_LANGUAGES = 'all'
 
 export default function ZimRemoteExplorer() {
   const queryClient = useQueryClient()
@@ -47,6 +51,29 @@ export default function ZimRemoteExplorer() {
 
   const [query, setQuery] = useState('')
   const [queryUI, setQueryUI] = useState('')
+
+  // Kiwix catalog language (ISO 639-3), remembered in this browser
+  const [language, setLanguage] = useState(() => {
+    try {
+      return localStorage.getItem(LANGUAGE_STORAGE_KEY) || DEFAULT_LANGUAGE
+    } catch {
+      return DEFAULT_LANGUAGE
+    }
+  })
+
+  const handleLanguageChange = (value: string) => {
+    setLanguage(value)
+    try {
+      localStorage.setItem(LANGUAGE_STORAGE_KEY, value)
+    } catch {}
+  }
+
+  const { data: languages } = useQuery({
+    queryKey: [REMOTE_LANGUAGES_KEY],
+    queryFn: () => api.listRemoteZimLanguages(),
+    refetchOnWindowFocus: false,
+    staleTime: Infinity,
+  })
 
   // Category/tier selection state
   const [tierModalOpen, setTierModalOpen] = useState(false)
@@ -81,11 +108,16 @@ export default function ZimRemoteExplorer() {
 
   const { data, fetchNextPage, isFetching, isLoading } =
     useInfiniteQuery<ListRemoteZimFilesResponse>({
-      queryKey: ['remote-zim-files', query],
+      queryKey: ['remote-zim-files', query, language],
       queryFn: async ({ pageParam = 0 }) => {
         const pageParsed = parseInt((pageParam as number).toString(), 10)
         const start = isNaN(pageParsed) ? 0 : pageParsed * 12
-        const res = await api.listRemoteZimFiles({ start, count: 12, query: query || undefined })
+        const res = await api.listRemoteZimFiles({
+          start,
+          count: 12,
+          query: query || undefined,
+          lang: language,
+        })
         if (!res) {
           throw new Error('Failed to fetch remote ZIM files.')
         }
@@ -366,7 +398,7 @@ export default function ZimRemoteExplorer() {
             <p className="text-gray-500 mt-4">No curated content categories available.</p>
           )}
           <StyledSectionHeader title="Browse the Kiwix Library" className="mt-12 mb-4" />
-          <div className="flex justify-start mt-4">
+          <div className="flex justify-start items-end gap-4 mt-4">
             <Input
               name="search"
               label=""
@@ -379,6 +411,29 @@ export default function ZimRemoteExplorer() {
               className="w-1/3"
               leftIcon={<IconSearch className="w-5 h-5 text-gray-400" />}
             />
+            <div className="flex items-center gap-2">
+              <IconLanguage className="w-5 h-5 text-gray-400" aria-hidden="true" />
+              <label htmlFor="kiwix-language" className="sr-only">
+                Content language
+              </label>
+              <select
+                id="kiwix-language"
+                value={language}
+                onChange={(e) => handleLanguageChange(e.target.value)}
+                className="block rounded-md bg-white px-3 py-2 text-base text-gray-900 border border-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-primary sm:text-sm/6"
+              >
+                <option value={ALL_LANGUAGES}>All languages</option>
+                {/* Keep the saved choice selectable while the list loads or if the catalog is unreachable */}
+                {!languages?.some((l) => l.code === language) && language !== ALL_LANGUAGES && (
+                  <option value={language}>{language}</option>
+                )}
+                {languages?.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.name} ({l.count})
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
           <StyledTable<RemoteZimFileEntry & { actions?: any }>
             data={flatData.map((i, idx) => {

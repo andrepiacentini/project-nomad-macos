@@ -2,6 +2,7 @@ import {
   ListRemoteZimFilesResponse,
   RawRemoteZimFileEntry,
   RemoteZimFileEntry,
+  RemoteZimLanguage,
 } from '../../types/zim.js'
 import axios from 'axios'
 import { XMLParser } from 'fast-xml-parser'
@@ -28,6 +29,13 @@ import { CollectionManifestService } from './collection_manifest_service.js'
 import type { CategoryWithStatus } from '../../types/collections.js'
 
 const ZIM_MIME_TYPES = ['application/x-zim', 'application/x-openzim', 'application/octet-stream']
+// library.kiwix.org serves the OPDS catalog to scripts; browse.library.kiwix.org now answers with a
+// browser "Access confirmation" page, which broke the remote explorer.
+const KIWIX_CATALOG_BASE_URL = 'https://library.kiwix.org/catalog/v2'
+const DEFAULT_REMOTE_LANGUAGE = 'eng'
+const REMOTE_LANGUAGES_TTL_MS = 24 * 60 * 60 * 1000
+let remoteLanguagesCache: { fetchedAt: number; languages: RemoteZimLanguage[] } | null = null
+
 const WIKIPEDIA_OPTIONS_URL = 'https://raw.githubusercontent.com/Crosstalk-Solutions/project-nomad/refs/heads/main/collections/wikipedia.json'
 
 @inject()
@@ -50,18 +58,19 @@ export class ZimService {
     start,
     count,
     query,
+    lang = DEFAULT_REMOTE_LANGUAGE,
   }: {
     start: number
     count: number
     query?: string
+    /** ISO 639-3 code(s), comma separated, or "all" for no language filter */
+    lang?: string
   }): Promise<ListRemoteZimFilesResponse> {
-    const LIBRARY_BASE_URL = 'https://browse.library.kiwix.org/catalog/v2/entries'
-
-    const res = await axios.get(LIBRARY_BASE_URL, {
+    const res = await axios.get(`${KIWIX_CATALOG_BASE_URL}/entries`, {
       params: {
         start: start,
         count: count,
-        lang: 'eng',
+        ...(lang !== 'all' ? { lang } : {}),
         ...(query ? { q: query } : {}),
       },
       responseType: 'text',
@@ -134,6 +143,44 @@ export class ZimService {
       items: withoutExisting,
       has_more: result.feed.totalResults > start,
       total_count: result.feed.totalResults,
+    }
+  }
+
+  /**
+   * Languages that have at least one ZIM in the Kiwix catalog, sorted by name.
+   * Cached in memory for a day; a stale cache is served if the catalog can't be reached.
+   */
+  async listRemoteLanguages(): Promise<RemoteZimLanguage[]> {
+    if (remoteLanguagesCache && Date.now() - remoteLanguagesCache.fetchedAt < REMOTE_LANGUAGES_TTL_MS) {
+      return remoteLanguagesCache.languages
+    }
+
+    try {
+      const res = await axios.get(`${KIWIX_CATALOG_BASE_URL}/languages`, { responseType: 'text' })
+      const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '' })
+      const entries = parser.parse(res.data)?.feed?.entry
+      const list: any[] = entries ? (Array.isArray(entries) ? entries : [entries]) : []
+
+      const languages = list
+        .map((entry) => ({
+          code: String(entry['dc:language'] ?? ''),
+          name: String(entry.title ?? ''),
+          count: Number(entry['thr:count'] ?? 0),
+        }))
+        // Keep single ISO 639-3 codes only (the catalog also lists combined ones like "eng,fra")
+        .filter((lang) => /^[a-z]{3}$/.test(lang.code) && lang.name && lang.count > 0)
+        .sort((a, b) => a.name.localeCompare(b.name))
+
+      if (languages.length === 0) {
+        throw new Error('Kiwix catalog returned no languages')
+      }
+
+      remoteLanguagesCache = { fetchedAt: Date.now(), languages }
+      return languages
+    } catch (error) {
+      logger.error(`[ZimService] Failed to fetch Kiwix catalog languages: ${error instanceof Error ? error.message : error}`)
+      if (remoteLanguagesCache) return remoteLanguagesCache.languages
+      throw error
     }
   }
 

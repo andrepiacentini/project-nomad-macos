@@ -1,5 +1,5 @@
 import axios, { AxiosInstance } from 'axios'
-import { ListRemoteZimFilesResponse, ListZimFilesResponse } from '../../types/zim'
+import { ListRemoteZimFilesResponse, ListZimFilesResponse, RemoteZimLanguage } from '../../types/zim'
 import { ServiceSlim } from '../../types/services'
 import { FileEntry } from '../../types/files'
 import { CheckLatestVersionResult, SystemInformationResponse, SystemUpdateStatus } from '../../types/system'
@@ -495,10 +495,13 @@ class API {
     start = 0,
     count = 12,
     query,
+    lang,
   }: {
     start?: number
     count?: number
     query?: string
+    /** ISO 639-3 code from listRemoteZimLanguages, or "all" */
+    lang?: string
   }) {
     return catchInternal(async () => {
       return await this.client.get<ListRemoteZimFilesResponse>('/zim/list-remote', {
@@ -506,8 +509,16 @@ class API {
           start,
           count,
           query,
+          lang,
         },
       })
+    })()
+  }
+
+  async listRemoteZimLanguages() {
+    return catchInternal(async () => {
+      const response = await this.client.get<RemoteZimLanguage[]>('/zim/remote-languages')
+      return response.data
     })()
   }
 
