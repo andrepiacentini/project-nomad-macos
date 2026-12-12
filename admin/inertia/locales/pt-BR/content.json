@@ -79,11 +79,36 @@
     "columns": {
       "title": "Título",
       "summary": "Resumo",
-      "actions": "Ações"
+      "actions": "Ações",
+      "size": "Tamanho"
     },
     "confirmDelete": {
       "title": "Confirmar exclusão?",
       "body": "Tem certeza de que deseja excluir {{name}}? Esta ação não pode ser desfeita."
+    },
+    "partial": {
+      "title": "Downloads parciais",
+      "subtitle": "Arquivos ainda em download ou downloads que pararam antes de terminar. Retomar continua um download parado de onde ele parou, aproveitando o que já foi baixado.",
+      "empty": "Nenhum download parcial.",
+      "columns": {
+        "file": "Arquivo",
+        "downloaded": "Baixado",
+        "modified": "Última alteração",
+        "status": "Situação",
+        "actions": "Ações"
+      },
+      "status": {
+        "downloading": "Baixando · {{progress}}%",
+        "stopped": "Parado"
+      },
+      "deleteDisabled": "Aguarde o fim do download",
+      "confirmDelete": {
+        "title": "Excluir download parcial?",
+        "body": "Excluir {{name}}? Os {{size}} já baixados serão perdidos e o download recomeçará do zero na próxima vez."
+      },
+      "resume": "Retomar",
+      "resumed": "Download retomado",
+      "resumeFailed": "Não foi possível retomar o download"
     }
   },
   "activeDownloads": {

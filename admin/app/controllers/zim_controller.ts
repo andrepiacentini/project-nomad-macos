@@ -66,6 +66,53 @@ export default class ZimController {
     }
   }
 
+  async listPartial({}: HttpContext) {
+    return await this.zimService.listPartial()
+  }
+
+  async resumePartial({ request, response }: HttpContext) {
+    const payload = await request.validateUsing(filenameParamValidator)
+
+    try {
+      await this.zimService.resumePartial(payload.params.filename)
+    } catch (error) {
+      if (error.message === 'not_found') {
+        return response.status(404).send({
+          message: t('zim.fileNotFound', { filename: payload.params.filename }),
+        })
+      }
+      if (error.message === 'download_in_progress') {
+        return response.status(409).send({ message: t('zim.partialAlreadyDownloading') })
+      }
+      if (error.message === 'source_unknown') {
+        return response.status(422).send({ message: t('zim.partialSourceUnknown') })
+      }
+      throw error
+    }
+
+    return { message: t('zim.partialResumed') }
+  }
+
+  async deletePartial({ request, response }: HttpContext) {
+    const payload = await request.validateUsing(filenameParamValidator)
+
+    try {
+      await this.zimService.deletePartial(payload.params.filename)
+    } catch (error) {
+      if (error.message === 'not_found') {
+        return response.status(404).send({
+          message: t('zim.fileNotFound', { filename: payload.params.filename }),
+        })
+      }
+      if (error.message === 'download_in_progress') {
+        return response.status(409).send({ message: t('zim.partialDownloadInProgress') })
+      }
+      throw error
+    }
+
+    return { message: t('zim.partialDeleted') }
+  }
+
   async delete({ request, response }: HttpContext) {
     const payload = await request.validateUsing(filenameParamValidator)
 

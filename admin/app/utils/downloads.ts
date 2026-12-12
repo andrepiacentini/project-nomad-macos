@@ -6,6 +6,7 @@ import axios from 'axios'
 import { Transform } from 'stream'
 import { deleteFileIfExists, ensureDirectoryExists, getFileStatsIfExists } from './fs.js'
 import { createWriteStream } from 'fs'
+import { rename } from 'fs/promises'
 import path from 'path'
 
 /**
@@ -27,15 +28,9 @@ export async function doResumableDownload({
   const dirname = path.dirname(filepath)
   await ensureDirectoryExists(dirname)
 
-  // Check if partial file exists for resume
-  let startByte = 0
-  let appendMode = false
-
-  const existingStats = await getFileStatsIfExists(filepath)
-  if (existingStats && !forceNew) {
-    startByte = existingStats.size
-    appendMode = true
-  }
+  // The download is written to "<file>.part" and renamed when complete, so an interrupted download
+  // never leaves a truncated file under its final name (Kiwix, for one, fails to start on a broken .zim)
+  const partPath = `${filepath}.part`
 
   // Get file info with HEAD request first
   const headResponse = await axios.head(url, {
@@ -55,14 +50,41 @@ export async function doResumableDownload({
     }
   }
 
-  // If file is already complete and not forcing overwrite just return filepath
-  if (startByte === totalBytes && totalBytes > 0 && !forceNew) {
+  const finalStats = await getFileStatsIfExists(filepath)
+  if (finalStats && !forceNew) {
+    // Already complete: nothing to do
+    if (totalBytes > 0 && finalStats.size === totalBytes) {
+      return filepath
+    }
+    // A truncated file under the final name (downloads made before .part existed): resume it
+    if (totalBytes > 0 && finalStats.size < totalBytes && !(await getFileStatsIfExists(partPath))) {
+      await rename(filepath, partPath)
+    }
+  }
+
+  if (forceNew) {
+    await deleteFileIfExists(partPath)
+  }
+
+  // Resume from the partial file, if any
+  let startByte = 0
+  let appendMode = false
+  const partStats = await getFileStatsIfExists(partPath)
+  if (partStats && !forceNew) {
+    startByte = partStats.size
+    appendMode = true
+  }
+
+  // A partial file that is already whole (finished but not renamed): just publish it
+  if (appendMode && totalBytes > 0 && startByte === totalBytes) {
+    await rename(partPath, filepath)
+    if (onComplete) await onComplete(url, filepath)
     return filepath
   }
 
   // If server doesn't support range requests and we have a partial file, delete it
   if (!supportsRangeRequests && startByte > 0) {
-    await deleteFileIfExists(filepath)
+    await deleteFileIfExists(partPath)
     startByte = 0
     appendMode = false
   }
@@ -112,7 +134,7 @@ export async function doResumableDownload({
       },
     })
 
-    const writeStream = createWriteStream(filepath, {
+    const writeStream = createWriteStream(partPath, {
       flags: appendMode ? 'a' : 'w',
     })
 
@@ -136,6 +158,12 @@ export async function doResumableDownload({
     })
 
     writeStream.on('finish', async () => {
+      try {
+        await rename(partPath, filepath)
+      } catch (error) {
+        reject(error)
+        return
+      }
       if (onProgress) {
         onProgress({
           downloadedBytes,
