@@ -143,6 +143,8 @@ Project N.O.M.A.D. is licensed under the [Apache License 2.0](LICENSE).
 ## Helper Scripts
 Once installed, Project N.O.M.A.D. has a few helper scripts should you ever need to troubleshoot issues or perform maintenance that can't be done through the Command Center. All of these scripts are found in Project N.O.M.A.D.'s install directory, `/opt/project-nomad`
 
+###### Makefile shortcuts - From the git checkout, `make` lists shortcuts for the scripts below and for everyday tasks: `make start`, `make stop`, `make status`, `make logs S=mysql`, `make shell S=admin`, `make mysql`, `make redis`, `make db-backup`, `make db-forward`. It finds the install directory on its own (override with `NOMAD_DIR=...`).
+
 ###
 
 ###### Start Script - Starts all installed project containers
