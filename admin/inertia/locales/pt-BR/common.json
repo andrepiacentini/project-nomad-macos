@@ -63,6 +63,7 @@
     "benchmark": "Benchmark",
     "contentExplorer": "Explorador de conteúdo",
     "contentManager": "Gerenciador de conteúdo",
+    "collector": "Coletor de conteúdo",
     "mapsManager": "Gerenciador de mapas",
     "serviceLogs": "Logs e métricas dos serviços",
     "checkForUpdates": "Verificar atualizações",

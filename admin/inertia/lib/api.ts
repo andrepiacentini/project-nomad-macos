@@ -1,5 +1,6 @@
 import axios, { AxiosInstance } from 'axios'
 import i18n, { currentLanguage } from './i18n'
+import type { CollectorJob } from '../../types/collector'
 import {
   ListRemoteZimFilesResponse,
   ListZimFilesResponse,
@@ -549,6 +550,27 @@ class API {
       const response = await this.client.get<RemoteZimLanguage[]>('/zim/remote-languages')
       return response.data
     })()
+  }
+
+  // Content collector (Settings > Collector). Not wrapped in catchInternal: the page shows the server's message.
+  async listCollectorJobs() {
+    const response = await this.client.get<{ jobs: CollectorJob[] }>('/collector')
+    return response.data.jobs
+  }
+
+  async startCollector(params: Record<string, unknown>) {
+    const response = await this.client.post<{ message: string; job: CollectorJob }>('/collector', params)
+    return response.data
+  }
+
+  async cancelCollector(id: string) {
+    const response = await this.client.post<{ message: string }>(`/collector/${encodeURIComponent(id)}/cancel`)
+    return response.data
+  }
+
+  async removeCollector(id: string) {
+    const response = await this.client.delete<{ message: string }>(`/collector/${encodeURIComponent(id)}`)
+    return response.data
   }
 
   async listZimFiles() {

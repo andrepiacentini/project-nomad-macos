@@ -83,6 +83,10 @@ export default class SettingsController {
         return inertia.render('settings/zim/index')
     }
 
+    async collector({ inertia }: HttpContext) {
+        return inertia.render('settings/collector');
+    }
+
     async zimRemote({ inertia }: HttpContext) {
         return inertia.render('settings/zim/remote-explorer');
     }

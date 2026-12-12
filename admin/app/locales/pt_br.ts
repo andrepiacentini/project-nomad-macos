@@ -194,6 +194,15 @@ export default {
     wikipediaDownloadInProgress: 'O download já está em andamento',
     wikipediaDownloadStarted: 'Download iniciado',
   },
+  collector: {
+    started: 'Coleta iniciada',
+    cancelling: 'Cancelando a coleta…',
+    removed: 'Removida da lista',
+    notFound: 'Coleta não encontrada',
+    notRunning: 'Esta coleta não está em andamento',
+    stillRunning: 'Cancele a coleta antes de removê-la',
+    privateUrl: 'O endereço não pode apontar para esta máquina (localhost) nem para um endereço link-local',
+  },
   collections: {
     apiNotConfigured: 'A API do Nomad não está configurada. Defina a variável de ambiente NOMAD_API_URL.',
     apiReturnedStatus: 'A API do Nomad retornou o status {{status}}',

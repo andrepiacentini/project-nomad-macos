@@ -1,0 +1,72 @@
+{
+  "pageTitle": "Coletor de conteúdo | Project N.O.M.A.D.",
+  "title": "Coletor de conteúdo",
+  "subtitle": "Guarde um site para uso offline: o coletor lê as páginas, baixa os arquivos ligados a elas (PDFs e outros documentos, arquivos públicos do Google Drive) e junta tudo num arquivo ZIM que abre na Biblioteca de informações (Kiwix).",
+  "kiwixNotInstalled": "A Biblioteca de informações (Kiwix) não está instalada. As coleções são salvas, mas você precisa dela para abri-las.",
+  "form": {
+    "heading": "Nova coleta",
+    "startUrl": "Endereço inicial",
+    "startUrlHelp": "A página onde a coleta começa, por exemplo uma página de biblioteca ou de índice.",
+    "title": "Nome",
+    "titleHelp": "Como a coleção aparece na Biblioteca de informações.",
+    "titlePlaceholder": "Minha biblioteca",
+    "scope": "Escopo (opcional)",
+    "scopeHelp": "Só são seguidas as páginas cujo endereço começa assim. Vazio: a pasta da página inicial.",
+    "downloadFiles": "Baixar arquivos ligados",
+    "downloadFilesHelp": "PDFs, e-books, documentos e arquivos públicos do Google Drive ligados nas páginas.",
+    "downloadImages": "Baixar imagens",
+    "downloadImagesHelp": "Mantém as figuras das páginas. Desligue para um arquivo menor.",
+    "showAdvanced": "Mostrar opções avançadas",
+    "hideAdvanced": "Ocultar opções avançadas",
+    "maxDepth": "Profundidade dos links",
+    "maxDepthHelp": "Quantos cliques a partir da página inicial.",
+    "maxPages": "Máximo de páginas",
+    "delay": "Pausa entre pedidos (s)",
+    "delayHelp": "Dá um respiro ao site; 1 segundo ou mais é educado.",
+    "maxFileMb": "Tamanho máximo por arquivo (MB)",
+    "maxFiles": "Máximo de arquivos",
+    "maxFilesHelp": "0 = sem limite.",
+    "language": "Idioma do conteúdo",
+    "notice": "Colete apenas conteúdo publicado abertamente e do qual você possa guardar uma cópia. O coletor respeita o robots.txt de cada site e não passa por logins nem por conteúdo pago.",
+    "start": "Iniciar coleta"
+  },
+  "jobs": {
+    "heading": "Coletas",
+    "subtitle": "As coletas rodam uma de cada vez. Uma coleta concluída aparece no Gerenciador de conteúdo e na Biblioteca de informações.",
+    "empty": "Nenhuma coleta ainda.",
+    "columns": {
+      "collection": "Coleção",
+      "status": "Situação",
+      "details": "Detalhes",
+      "actions": "Ações"
+    },
+    "summary": "{{pages}} páginas · {{files}} arquivos · {{images}} imagens",
+    "failedCount_one": "{{count}} item não pôde ser baixado",
+    "failedCount_other": "{{count}} itens não puderam ser baixados",
+    "open": "Abrir",
+    "remove": "Remover da lista"
+  },
+  "states": {
+    "waiting": "Na fila",
+    "active": "Coletando",
+    "completed": "Concluída",
+    "failed": "Falhou",
+    "cancelled": "Cancelada"
+  },
+  "stages": {
+    "queued": "Na fila",
+    "crawling": "Lendo páginas",
+    "files": "Baixando arquivos",
+    "pages": "Preparando páginas",
+    "zim": "Criando o ZIM"
+  },
+  "failures": {
+    "title_one": "{{count}} item não baixado",
+    "title_other": "{{count}} itens não baixados",
+    "body": "Estes endereços falharam (página inexistente, arquivo privado, grande demais, bloqueado pelo robots.txt…). O restante da coleção foi salvo."
+  },
+  "errors": {
+    "start": "Não foi possível iniciar a coleta",
+    "generic": "Algo deu errado. Tente novamente."
+  }
+}

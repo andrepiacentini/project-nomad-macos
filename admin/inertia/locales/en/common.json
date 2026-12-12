@@ -63,6 +63,7 @@
     "benchmark": "Benchmark",
     "contentExplorer": "Content Explorer",
     "contentManager": "Content Manager",
+    "collector": "Content Collector",
     "mapsManager": "Maps Manager",
     "serviceLogs": "Service Logs & Metrics",
     "checkForUpdates": "Check for Updates",
