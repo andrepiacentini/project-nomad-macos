@@ -40,12 +40,21 @@ LABEL org.opencontainers.image.title="Project N.O.M.A.D" \
       org.opencontainers.image.licenses="Apache-2.0"
 
 ENV NODE_ENV=production
+
+# Content collector (admin/collector/collect.py): crawls a site and writes a ZIM with libzim.
+# Its own venv keeps the Python packages apart from the system's.
+RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv \
+    && python3 -m venv /opt/collector \
+    && /opt/collector/bin/pip install --no-cache-dir "libzim>=3.4,<4" "beautifulsoup4>=4.12,<5" \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 COPY --from=production-deps /app/node_modules /app/node_modules
 COPY --from=build /app/build /app
 # Copy root package.json for version info
 COPY package.json /app/version.json
 COPY admin/docs /app/docs
+COPY admin/collector /app/collector
 COPY README.md /app/README.md
 EXPOSE 8080
 CMD ["node", "./bin/server.js"]

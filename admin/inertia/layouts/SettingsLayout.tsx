@@ -8,6 +8,7 @@ import {
   IconSettings,
   IconTerminal2,
   IconWand,
+  IconWorldDownload,
   IconZoom
 } from '@tabler/icons-react'
 import { usePage } from '@inertiajs/react'
@@ -29,6 +30,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
     { name: t('nav.benchmark'), href: '/settings/benchmark', icon: IconChartBar, current: false },
     { name: t('nav.contentExplorer'), href: '/settings/zim/remote-explorer', icon: IconZoom, current: false },
     { name: t('nav.contentManager'), href: '/settings/zim', icon: IconFolder, current: false },
+    { name: t('nav.collector'), href: '/settings/collector', icon: IconWorldDownload, current: false },
     { name: t('nav.mapsManager'), href: '/settings/maps', icon: IconMapRoute, current: false },
     {
       name: t('nav.serviceLogs'),

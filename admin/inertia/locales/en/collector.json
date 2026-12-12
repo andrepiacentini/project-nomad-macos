@@ -1,0 +1,72 @@
+{
+  "pageTitle": "Content Collector | Project N.O.M.A.D.",
+  "title": "Content Collector",
+  "subtitle": "Save a website for offline use: the collector reads its pages, downloads the files they link to (PDFs and other documents, public Google Drive files) and packs everything into a ZIM file that opens in the Information Library (Kiwix).",
+  "kiwixNotInstalled": "The Information Library (Kiwix) is not installed. Collections are saved, but you need it to open them.",
+  "form": {
+    "heading": "New collection",
+    "startUrl": "Start address",
+    "startUrlHelp": "The page where the collection starts, e.g. a library or index page.",
+    "title": "Name",
+    "titleHelp": "How the collection appears in the Information Library.",
+    "titlePlaceholder": "My library",
+    "scope": "Scope (optional)",
+    "scopeHelp": "Only pages whose address starts with this are followed. Empty: the start page's folder.",
+    "downloadFiles": "Download linked files",
+    "downloadFilesHelp": "PDFs, e-books, documents and public Google Drive files linked from the pages.",
+    "downloadImages": "Download images",
+    "downloadImagesHelp": "Keeps the pictures of the pages. Turn it off for a smaller file.",
+    "showAdvanced": "Show advanced options",
+    "hideAdvanced": "Hide advanced options",
+    "maxDepth": "Link depth",
+    "maxDepthHelp": "How many clicks away from the start page to go.",
+    "maxPages": "Maximum pages",
+    "delay": "Pause between requests (s)",
+    "delayHelp": "Gives the site a break; 1 second or more is polite.",
+    "maxFileMb": "Maximum size per file (MB)",
+    "maxFiles": "Maximum files",
+    "maxFilesHelp": "0 = no limit.",
+    "language": "Content language",
+    "notice": "Collect only content that is publicly available and that you may keep a copy of. The collector follows each site's robots.txt and does not get past logins or paywalls.",
+    "start": "Start collection"
+  },
+  "jobs": {
+    "heading": "Collections",
+    "subtitle": "Collections run one at a time. A finished collection appears in the Content Manager and in the Information Library.",
+    "empty": "No collections yet.",
+    "columns": {
+      "collection": "Collection",
+      "status": "Status",
+      "details": "Details",
+      "actions": "Actions"
+    },
+    "summary": "{{pages}} pages · {{files}} files · {{images}} images",
+    "failedCount_one": "{{count}} item could not be downloaded",
+    "failedCount_other": "{{count}} items could not be downloaded",
+    "open": "Open",
+    "remove": "Remove from list"
+  },
+  "states": {
+    "waiting": "Queued",
+    "active": "Collecting",
+    "completed": "Done",
+    "failed": "Failed",
+    "cancelled": "Cancelled"
+  },
+  "stages": {
+    "queued": "Queued",
+    "crawling": "Reading pages",
+    "files": "Downloading files",
+    "pages": "Preparing pages",
+    "zim": "Creating the ZIM"
+  },
+  "failures": {
+    "title_one": "{{count}} item not downloaded",
+    "title_other": "{{count}} items not downloaded",
+    "body": "These addresses failed (missing page, private file, too large, blocked by robots.txt…). The rest of the collection was saved."
+  },
+  "errors": {
+    "start": "Could not start the collection",
+    "generic": "Something went wrong. Please try again."
+  }
+}

@@ -19,6 +19,7 @@ import SettingsController from '#controllers/settings_controller'
 import SystemController from '#controllers/system_controller'
 import CollectionUpdatesController from '#controllers/collection_updates_controller'
 import ZimController from '#controllers/zim_controller'
+import CollectorController from '#controllers/collector_controller'
 import router from '@adonisjs/core/services/router'
 import transmit from '@adonisjs/transmit/services/main'
 
@@ -54,8 +55,18 @@ router
     router.get('/zim', [SettingsController, 'zim'])
     router.get('/zim/remote-explorer', [SettingsController, 'zimRemote'])
     router.get('/benchmark', [SettingsController, 'benchmark'])
+    router.get('/collector', [SettingsController, 'collector'])
   })
   .prefix('/settings')
+
+router
+  .group(() => {
+    router.get('/', [CollectorController, 'index'])
+    router.post('/', [CollectorController, 'start'])
+    router.post('/:id/cancel', [CollectorController, 'cancel'])
+    router.delete('/:id', [CollectorController, 'destroy'])
+  })
+  .prefix('/api/collector')
 
 router
   .group(() => {
