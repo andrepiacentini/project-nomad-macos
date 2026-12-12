@@ -21,7 +21,7 @@ import useInternetStatus from '~/hooks/useInternetStatus'
 import Alert from '~/components/Alert'
 import useServiceInstalledStatus from '~/hooks/useServiceInstalledStatus'
 import Input from '~/components/inputs/Input'
-import { IconSearch, IconBooks, IconLanguage } from '@tabler/icons-react'
+import { IconSearch, IconBooks, IconLanguage, IconCategory } from '@tabler/icons-react'
 import useDebounce from '~/hooks/useDebounce'
 import CategoryCard from '~/components/CategoryCard'
 import TierSelectionModal from '~/components/TierSelectionModal'
@@ -36,8 +36,47 @@ const CURATED_CATEGORIES_KEY = 'curated-categories'
 const WIKIPEDIA_STATE_KEY = 'wikipedia-state'
 const REMOTE_LANGUAGES_KEY = 'remote-zim-languages'
 const LANGUAGE_STORAGE_KEY = 'nomad:kiwix-language'
+const EXCLUSIVE_STORAGE_KEY = 'nomad:kiwix-language-only'
+const REMOTE_CATEGORIES_KEY = 'remote-zim-categories'
 const DEFAULT_LANGUAGE = 'eng'
 const ALL_LANGUAGES = 'all'
+const PAGE_SIZE = 24
+const FLASH_DURATION_MS = 1800
+
+// Readable names for the Kiwix catalog categories
+const CATEGORY_LABELS: Record<string, string> = {
+  wikipedia: 'Wikipedia',
+  wiktionary: 'Wiktionary',
+  wikibooks: 'Wikibooks',
+  wikiquote: 'Wikiquote',
+  wikisource: 'Wikisource',
+  wikiversity: 'Wikiversity',
+  wikivoyage: 'Wikivoyage',
+  wikinews: 'Wikinews',
+  vikidia: 'Vikidia',
+  ted: 'TED talks',
+  stack_exchange: 'Stack Exchange',
+  gutenberg: 'Project Gutenberg',
+  phet: 'PhET simulations',
+  iFixit: 'iFixit',
+  devdocs: 'DevDocs',
+  freecodecamp: 'freeCodeCamp',
+  mooc: 'Online courses',
+  psiram: 'Psiram',
+  other: 'Other',
+}
+// Kiwix "flavours" of the same content, shown as a badge so near-identical rows can be told apart
+const FLAVOUR_LABELS: Record<string, { label: string; hint: string }> = {
+  mini: { label: 'Compact', hint: 'Only the introduction of each article, no images' },
+  nopic: { label: 'No images', hint: 'Full articles without images' },
+  maxi: { label: 'Full', hint: 'Full articles with images' },
+}
+
+const SELECT_CLASSES =
+  'block rounded-md bg-white px-3 py-2 text-base text-gray-900 border border-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-primary sm:text-sm/6'
+
+const categoryLabel = (name: string) =>
+  CATEGORY_LABELS[name] ?? name.charAt(0).toUpperCase() + name.slice(1).replace(/_/g, ' ')
 
 export default function ZimRemoteExplorer() {
   const queryClient = useQueryClient()
@@ -61,10 +100,30 @@ export default function ZimRemoteExplorer() {
     }
   })
 
+  // Kiwix catalog category ('' = all)
+  const [category, setCategory] = useState('')
+
+  // Hide multilingual collections (e.g. TED talks subtitled in many languages)
+  const [exclusive, setExclusive] = useState(() => {
+    try {
+      return localStorage.getItem(EXCLUSIVE_STORAGE_KEY) === 'true'
+    } catch {
+      return false
+    }
+  })
+
   const handleLanguageChange = (value: string) => {
     setLanguage(value)
+    setCategory('') // categories differ per language
     try {
       localStorage.setItem(LANGUAGE_STORAGE_KEY, value)
+    } catch {}
+  }
+
+  const handleExclusiveChange = (value: boolean) => {
+    setExclusive(value)
+    try {
+      localStorage.setItem(EXCLUSIVE_STORAGE_KEY, String(value))
     } catch {}
   }
 
@@ -73,6 +132,21 @@ export default function ZimRemoteExplorer() {
     queryFn: () => api.listRemoteZimLanguages(),
     refetchOnWindowFocus: false,
     staleTime: Infinity,
+  })
+
+  const languageNames = useMemo(
+    () => new Map((languages ?? []).map((l) => [l.code, l.name])),
+    [languages]
+  )
+  const selectedLanguageName = languageNames.get(language) ?? language
+  // "Only <language>" only makes sense for a single language
+  const exclusiveActive = exclusive && language !== ALL_LANGUAGES
+
+  const { data: remoteCategories } = useQuery({
+    queryKey: [REMOTE_CATEGORIES_KEY, language, exclusiveActive],
+    queryFn: () => api.listRemoteZimCategories({ lang: language, exclusive: exclusiveActive }),
+    refetchOnWindowFocus: false,
+    placeholderData: keepPreviousData,
   })
 
   // Category/tier selection state
@@ -106,17 +180,19 @@ export default function ZimRemoteExplorer() {
     enabled: true,
   })
 
-  const { data, fetchNextPage, isFetching, isLoading } =
+  const { data, fetchNextPage, isFetching, isFetchingNextPage, isLoading } =
     useInfiniteQuery<ListRemoteZimFilesResponse>({
-      queryKey: ['remote-zim-files', query, language],
+      queryKey: ['remote-zim-files', query, language, category, exclusiveActive],
       queryFn: async ({ pageParam = 0 }) => {
         const pageParsed = parseInt((pageParam as number).toString(), 10)
-        const start = isNaN(pageParsed) ? 0 : pageParsed * 12
+        const start = isNaN(pageParsed) ? 0 : pageParsed * PAGE_SIZE
         const res = await api.listRemoteZimFiles({
           start,
-          count: 12,
+          count: PAGE_SIZE,
           query: query || undefined,
           lang: language,
+          category: category || undefined,
+          exclusive: exclusiveActive,
         })
         if (!res) {
           throw new Error('Failed to fetch remote ZIM files.')
@@ -146,23 +222,68 @@ export default function ZimRemoteExplorer() {
     })
   }, [data, downloads])
   const hasMore = useMemo(() => data?.pages[data.pages.length - 1]?.has_more || false, [data])
+  const totalCount = data?.pages[data.pages.length - 1]?.total_count ?? 0
+  const loadedCount = data?.pages.reduce((sum, page) => sum + page.items.length, 0) ?? 0
+  const nextBatchSize = Math.max(0, Math.min(PAGE_SIZE, totalCount - loadedCount))
+
+  // Rows added by the last "load more", highlighted briefly so the eye finds where the new items start
+  const [flashRange, setFlashRange] = useState<{ from: number; to: number } | null>(null)
+  const [loadedNotice, setLoadedNotice] = useState('')
+  const pendingFlashFrom = useRef<number | null>(null)
+
+  const loadMore = useCallback(() => {
+    if (isFetching || !hasMore) return
+    pendingFlashFrom.current = flatData.length
+    fetchNextPage()
+  }, [isFetching, hasMore, flatData.length, fetchNextPage])
+
+  useEffect(() => {
+    if (isFetchingNextPage || pendingFlashFrom.current === null) return
+    const from = pendingFlashFrom.current
+    pendingFlashFrom.current = null
+    if (flatData.length <= from) return
+
+    setFlashRange({ from, to: flatData.length })
+    setLoadedNotice(`Loaded ${flatData.length - from} more items`)
+
+    // Bring the first new row into view inside the table box (it matters for "Load more",
+    // where the new rows land below the visible area)
+    requestAnimationFrame(() => {
+      const container = tableParentRef.current
+      const firstNewRow = container?.querySelectorAll('tbody tr')[from] as HTMLElement | undefined
+      if (!container || !firstNewRow) return
+      const headerHeight = container.querySelector('thead')?.getBoundingClientRect().height ?? 0
+      const offset = firstNewRow.getBoundingClientRect().top - container.getBoundingClientRect().top
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      container.scrollTo({
+        top: container.scrollTop + offset - headerHeight - 8,
+        behavior: reduceMotion ? 'auto' : 'smooth',
+      })
+    })
+    const timer = setTimeout(() => setFlashRange(null), FLASH_DURATION_MS)
+    return () => clearTimeout(timer)
+  }, [isFetchingNextPage, flatData.length])
+
+  // A new search or filter starts a fresh list: back to the top (otherwise the old scroll position
+  // sits near the bottom and immediately loads more pages) and drop any pending highlight
+  useEffect(() => {
+    tableParentRef.current?.scrollTo({ top: 0 })
+    pendingFlashFrom.current = null
+    setFlashRange(null)
+    setLoadedNotice('')
+  }, [query, language, category, exclusiveActive])
 
   const fetchOnBottomReached = useCallback(
     (parentRef?: HTMLDivElement | null) => {
       if (parentRef) {
         const { scrollHeight, scrollTop, clientHeight } = parentRef
         //once the user has scrolled within 200px of the bottom of the table, fetch more data if we can
-        if (
-          scrollHeight - scrollTop - clientHeight < 200 &&
-          !isFetching &&
-          hasMore &&
-          flatData.length > 0
-        ) {
-          fetchNextPage()
+        if (scrollHeight - scrollTop - clientHeight < 200 && flatData.length > 0) {
+          loadMore()
         }
       }
     },
-    [fetchNextPage, isFetching, hasMore, flatData.length]
+    [loadMore, flatData.length]
   )
 
   const virtualizer = useVirtualizer({
@@ -398,7 +519,7 @@ export default function ZimRemoteExplorer() {
             <p className="text-gray-500 mt-4">No curated content categories available.</p>
           )}
           <StyledSectionHeader title="Browse the Kiwix Library" className="mt-12 mb-4" />
-          <div className="flex justify-start items-end gap-4 mt-4">
+          <div className="flex flex-wrap justify-start items-end gap-4 mt-4">
             <Input
               name="search"
               label=""
@@ -408,7 +529,7 @@ export default function ZimRemoteExplorer() {
                 setQueryUI(e.target.value)
                 debouncedSetQuery(e.target.value)
               }}
-              className="w-1/3"
+              className="w-1/3 min-w-64"
               leftIcon={<IconSearch className="w-5 h-5 text-gray-400" />}
             />
             <div className="flex items-center gap-2">
@@ -420,7 +541,7 @@ export default function ZimRemoteExplorer() {
                 id="kiwix-language"
                 value={language}
                 onChange={(e) => handleLanguageChange(e.target.value)}
-                className="block rounded-md bg-white px-3 py-2 text-base text-gray-900 border border-gray-400 focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-primary sm:text-sm/6"
+                className={SELECT_CLASSES}
               >
                 <option value={ALL_LANGUAGES}>All languages</option>
                 {/* Keep the saved choice selectable while the list loads or if the catalog is unreachable */}
@@ -434,6 +555,51 @@ export default function ZimRemoteExplorer() {
                 ))}
               </select>
             </div>
+            <div className="flex items-center gap-2">
+              <IconCategory className="w-5 h-5 text-gray-400" aria-hidden="true" />
+              <label htmlFor="kiwix-category" className="sr-only">
+                Content category
+              </label>
+              <select
+                id="kiwix-category"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className={SELECT_CLASSES}
+              >
+                <option value="">All categories</option>
+                {category && !remoteCategories?.some((c) => c.name === category) && (
+                  <option value={category}>{categoryLabel(category)}</option>
+                )}
+                {remoteCategories?.map((c) => (
+                  <option key={c.name} value={c.name}>
+                    {categoryLabel(c.name)} ({c.count})
+                  </option>
+                ))}
+              </select>
+            </div>
+            {language !== ALL_LANGUAGES && (
+              <label className="flex items-center gap-2 py-2 text-sm text-gray-700 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={exclusive}
+                  onChange={(e) => handleExclusiveChange(e.target.checked)}
+                  className="h-4 w-4 rounded border-gray-400 accent-desert-green"
+                />
+                Only {selectedLanguageName}
+                <span className="text-gray-400">(hide multilingual collections)</span>
+              </label>
+            )}
+          </div>
+          <div className="mt-3 text-sm text-gray-500" aria-live="polite">
+            {isLoading ? (
+              'Loading catalog…'
+            ) : (
+              <>
+                Showing <strong className="text-gray-700">{flatData.length}</strong> of{' '}
+                <strong className="text-gray-700">{totalCount}</strong>
+                {hasMore && ' — scroll the list or use "Load more" below'}
+              </>
+            )}
           </div>
           <StyledTable<RemoteZimFileEntry & { actions?: any }>
             data={flatData.map((i, idx) => {
@@ -446,9 +612,40 @@ export default function ZimRemoteExplorer() {
             })}
             ref={tableParentRef}
             loading={isLoading}
+            noDataText="No content matches these filters"
+            rowClassName={(_record, index) =>
+              flashRange && index >= flashRange.from && index < flashRange.to
+                ? 'animate-row-flash motion-reduce:animate-none'
+                : undefined
+            }
             columns={[
               {
                 accessor: 'title',
+                render(record) {
+                  const isMultilingual = record.languages.length > 1
+                  const flavour = FLAVOUR_LABELS[record.flavour]
+                  return (
+                    <span className="flex items-center gap-2">
+                      <span className="truncate">{record.title}</span>
+                      {flavour && (
+                        <span
+                          className="shrink-0 rounded-full bg-desert-olive-lighter/40 px-2 py-0.5 text-xs font-medium text-desert-olive-dark"
+                          title={flavour.hint}
+                        >
+                          {flavour.label}
+                        </span>
+                      )}
+                      {isMultilingual && (
+                        <span
+                          className="shrink-0 rounded-full bg-desert-stone-lighter/40 px-2 py-0.5 text-xs font-medium text-desert-stone-dark"
+                          title={record.languages.map((code) => languageNames.get(code) ?? code).join(', ')}
+                        >
+                          Multilingual · {record.languages.length}
+                        </span>
+                      )}
+                    </span>
+                  )
+                },
               },
               {
                 accessor: 'author',
@@ -500,6 +697,24 @@ export default function ZimRemoteExplorer() {
             compact
             rowLines
           />
+          <div className="mt-3 flex min-h-10 items-center justify-center" aria-live="polite">
+            {isFetchingNextPage ? (
+              <div className="flex items-center gap-2 rounded-full bg-desert-sand px-4 py-2 text-sm text-desert-green-dark ring-1 ring-desert-tan-lighter">
+                <span
+                  className="h-4 w-4 animate-spin rounded-full border-2 border-desert-green border-t-transparent"
+                  aria-hidden="true"
+                />
+                Loading {nextBatchSize} more items…
+              </div>
+            ) : hasMore ? (
+              <StyledButton onClick={loadMore} icon="IconChevronDown" disabled={isFetching}>
+                Load more ({nextBatchSize})
+              </StyledButton>
+            ) : (
+              <span className="text-sm text-gray-500">{flatData.length > 0 ? 'End of list' : ''}</span>
+            )}
+            <span className="sr-only">{loadedNotice}</span>
+          </div>
           <ActiveDownloads filetype="zim" withHeader />
         </main>
       </div>

@@ -159,6 +159,7 @@ router
     router.get('/list', [ZimController, 'list'])
     router.get('/list-remote', [ZimController, 'listRemote'])
     router.get('/remote-languages', [ZimController, 'listRemoteLanguages'])
+    router.get('/remote-categories', [ZimController, 'listRemoteCategories'])
     router.get('/curated-categories', [ZimController, 'listCuratedCategories'])
     router.post('/download-remote', [ZimController, 'downloadRemote'])
     router.post('/download-category-tier', [ZimController, 'downloadCategoryTier'])

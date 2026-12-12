@@ -2,6 +2,7 @@ import {
   ListRemoteZimFilesResponse,
   RawRemoteZimFileEntry,
   RemoteZimFileEntry,
+  RemoteZimCategory,
   RemoteZimLanguage,
 } from '../../types/zim.js'
 import axios from 'axios'
@@ -35,6 +36,14 @@ const KIWIX_CATALOG_BASE_URL = 'https://library.kiwix.org/catalog/v2'
 const DEFAULT_REMOTE_LANGUAGE = 'eng'
 const REMOTE_LANGUAGES_TTL_MS = 24 * 60 * 60 * 1000
 let remoteLanguagesCache: { fetchedAt: number; languages: RemoteZimLanguage[] } | null = null
+const REMOTE_CATALOG_TTL_MS = 6 * 60 * 60 * 1000
+// A catalog entry plus the fields used only for searching
+type CatalogEntry = RemoteZimFileEntry & { name: string; tags: string }
+// Entries the catalog leaves uncategorized are grouped as "other"
+const categoryOf = (entry: { category: string }) => entry.category || 'other'
+const remoteCatalogCache = new Map<string, { fetchedAt: number; entries: CatalogEntry[] }>()
+// Concurrent callers for the same language share one catalog request
+const remoteCatalogInflight = new Map<string, Promise<CatalogEntry[]>>()
 
 const WIKIPEDIA_OPTIONS_URL = 'https://raw.githubusercontent.com/Crosstalk-Solutions/project-nomad/refs/heads/main/collections/wikipedia.json'
 
@@ -59,90 +68,191 @@ export class ZimService {
     count,
     query,
     lang = DEFAULT_REMOTE_LANGUAGE,
+    category,
+    exclusive = false,
   }: {
     start: number
     count: number
     query?: string
     /** ISO 639-3 code(s), comma separated, or "all" for no language filter */
     lang?: string
+    /** Kiwix catalog category (e.g. "wikipedia", "ted") */
+    category?: string
+    /** Only entries whose sole language is `lang` (hides multilingual collections) */
+    exclusive?: boolean
   }): Promise<ListRemoteZimFilesResponse> {
-    const res = await axios.get(`${KIWIX_CATALOG_BASE_URL}/entries`, {
-      params: {
-        start: start,
-        count: count,
-        ...(lang !== 'all' ? { lang } : {}),
-        ...(query ? { q: query } : {}),
-      },
-      responseType: 'text',
-    })
+    const matches = await this.filterRemoteCatalog({ lang, exclusive, category, query })
 
-    const data = res.data
-    const parser = new XMLParser({
-      ignoreAttributes: false,
-      attributeNamePrefix: '',
-      textNodeName: '#text',
-    })
-    const result = parser.parse(data)
-
-    if (!isRawListRemoteZimFilesResponse(result)) {
-      throw new Error('Invalid response format from remote library')
-    }
-
-    const entries = result.feed.entry
-      ? Array.isArray(result.feed.entry)
-        ? result.feed.entry
-        : [result.feed.entry]
-      : []
-
-    const filtered = entries.filter((entry: any) => {
-      return isRawRemoteZimFileEntry(entry)
-    })
-
-    const mapped: (RemoteZimFileEntry | null)[] = filtered.map((entry: RawRemoteZimFileEntry) => {
-      const downloadLink = entry.link.find((link: any) => {
-        return (
-          typeof link === 'object' &&
-          'rel' in link &&
-          'length' in link &&
-          'href' in link &&
-          'type' in link &&
-          link.type === 'application/x-zim'
-        )
-      })
-
-      if (!downloadLink) {
-        return null
-      }
-
-      // downloadLink['href'] will end with .meta4, we need to remove that to get the actual download URL
-      const download_url = downloadLink['href'].substring(0, downloadLink['href'].length - 6)
-      const file_name = download_url.split('/').pop() || `${entry.title}.zim`
-      const sizeBytes = parseInt(downloadLink['length'], 10)
-
-      return {
-        id: entry.id,
-        title: entry.title,
-        updated: entry.updated,
-        summary: entry.summary,
-        size_bytes: sizeBytes || 0,
-        download_url: download_url,
-        author: entry.author.name,
-        file_name: file_name,
-      }
-    })
-
-    // Filter out any null entries (those without a valid download link)
-    // or files that already exist in the local storage
-    const existing = await this.list()
-    const existingKeys = new Set(existing.files.map((file) => file.name))
-    const withoutExisting = mapped.filter(
-      (entry): entry is RemoteZimFileEntry => entry !== null && !existingKeys.has(entry.file_name)
-    )
+    // Strip the search-only fields from the response
+    const items: RemoteZimFileEntry[] = matches
+      .slice(start, start + count)
+      .map(({ name: _name, tags: _tags, ...entry }) => entry)
 
     return {
-      items: withoutExisting,
-      has_more: result.feed.totalResults > start,
-      total_count: result.feed.totalResults,
+      items,
+      has_more: start + count < matches.length,
+      total_count: matches.length,
+    }
+  }
+
+  /**
+   * Categories present in the catalog for a language, with how many entries each has.
+   * `exclusive` counts only single-language entries, matching listRemote's filter.
+   */
+  async listRemoteCategories({
+    lang = DEFAULT_REMOTE_LANGUAGE,
+    exclusive = false,
+  }: {
+    lang?: string
+    exclusive?: boolean
+  }): Promise<RemoteZimCategory[]> {
+    const counts = new Map<string, number>()
+    for (const entry of await this.filterRemoteCatalog({ lang, exclusive })) {
+      const key = categoryOf(entry)
+      counts.set(key, (counts.get(key) ?? 0) + 1)
+    }
+    return [...counts.entries()]
+      .map(([name, entryCount]) => ({ name, count: entryCount }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+  }
+
+  /**
+   * The catalog for a language, minus files already on disk (or being downloaded), narrowed by the
+   * optional filters. listRemote and listRemoteCategories share it so their counts always agree.
+   */
+  private async filterRemoteCatalog({
+    lang,
+    exclusive = false,
+    category,
+    query,
+  }: {
+    lang: string
+    exclusive?: boolean
+    category?: string
+    query?: string
+  }): Promise<CatalogEntry[]> {
+    const catalog = await this.getRemoteCatalog(lang)
+    const existing = await this.list()
+    const existingKeys = new Set(existing.files.map((file) => file.name))
+    const needle = query?.trim().toLowerCase()
+
+    return catalog.filter((entry) => {
+      if (existingKeys.has(entry.file_name)) return false
+      if (exclusive && lang !== 'all' && !(entry.languages.length === 1 && entry.languages[0] === lang)) {
+        return false
+      }
+      if (category && categoryOf(entry) !== category) return false
+      if (needle) {
+        const haystack = `${entry.title} ${entry.summary} ${entry.name} ${entry.author} ${entry.tags}`.toLowerCase()
+        if (!haystack.includes(needle)) return false
+      }
+      return true
+    })
+  }
+
+  /**
+   * Every catalog entry for a language, fetched in one request (count=-1) and cached for a few hours.
+   * The catalog is small (a few thousand entries at most), so search, category and paging run locally:
+   * this keeps counts exact and allows filters the catalog can't do (e.g. single-language only).
+   */
+  private async getRemoteCatalog(lang: string): Promise<CatalogEntry[]> {
+    const cached = remoteCatalogCache.get(lang)
+    if (cached && Date.now() - cached.fetchedAt < REMOTE_CATALOG_TTL_MS) {
+      return cached.entries
+    }
+
+    const inflight = remoteCatalogInflight.get(lang)
+    if (inflight) return inflight
+
+    const request = this.fetchRemoteCatalog(lang, cached?.entries).finally(() => {
+      remoteCatalogInflight.delete(lang)
+    })
+    remoteCatalogInflight.set(lang, request)
+    return request
+  }
+
+  private async fetchRemoteCatalog(lang: string, stale?: CatalogEntry[]): Promise<CatalogEntry[]> {
+    try {
+      const res = await axios.get(`${KIWIX_CATALOG_BASE_URL}/entries`, {
+        params: {
+          count: -1,
+          ...(lang !== 'all' ? { lang } : {}),
+        },
+        responseType: 'text',
+      })
+
+      const parser = new XMLParser({
+        ignoreAttributes: false,
+        attributeNamePrefix: '',
+        textNodeName: '#text',
+        // Keep values such as titles ("1984") and language codes as strings
+        parseTagValue: false,
+      })
+      const result = parser.parse(res.data)
+
+      if (!isRawListRemoteZimFilesResponse(result)) {
+        throw new Error('Invalid response format from remote library')
+      }
+
+      const rawEntries = result.feed.entry
+        ? Array.isArray(result.feed.entry)
+          ? result.feed.entry
+          : [result.feed.entry]
+        : []
+
+      const entries = rawEntries
+        .filter((entry: any) => isRawRemoteZimFileEntry(entry))
+        .map((entry: RawRemoteZimFileEntry) => this.toCatalogEntry(entry))
+        .filter((entry): entry is CatalogEntry => entry !== null)
+
+      remoteCatalogCache.set(lang, { fetchedAt: Date.now(), entries })
+      return entries
+    } catch (error) {
+      logger.error(`[ZimService] Failed to fetch Kiwix catalog (${lang}): ${error instanceof Error ? error.message : error}`)
+      if (stale) return stale
+      throw error
+    }
+  }
+
+  private toCatalogEntry(entry: RawRemoteZimFileEntry): CatalogEntry | null {
+    const links = Array.isArray(entry.link) ? entry.link : [entry.link]
+    const downloadLink = links.find((link: any) => {
+      return (
+        typeof link === 'object' &&
+        'rel' in link &&
+        'length' in link &&
+        'href' in link &&
+        'type' in link &&
+        link.type === 'application/x-zim'
+      )
+    })
+
+    if (!downloadLink) {
+      return null
+    }
+
+    // downloadLink['href'] will end with .meta4, we need to remove that to get the actual download URL
+    const download_url = downloadLink['href'].substring(0, downloadLink['href'].length - 6)
+    const file_name = download_url.split('/').pop() || `${entry.title}.zim`
+    const sizeBytes = parseInt(downloadLink['length'], 10)
+
+    return {
+      id: String(entry.id),
+      title: String(entry.title),
+      updated: String(entry.updated),
+      summary: String(entry.summary ?? ''),
+      size_bytes: sizeBytes || 0,
+      download_url: download_url,
+      author: String(entry.author?.name ?? ''),
+      file_name: file_name,
+      languages: String(entry.language ?? '')
+        .split(',')
+        .map((code) => code.trim())
+        .filter(Boolean),
+      category: String(entry.category ?? ''),
+      flavour: String(entry.flavour ?? ''),
+      name: String(entry.name ?? ''),
+      tags: String(entry.tags ?? ''),
     }
   }
 

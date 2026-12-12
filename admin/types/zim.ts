@@ -61,6 +61,12 @@ export type RemoteZimLanguage = {
   count: number
 }
 
+/** A Kiwix catalog category (e.g. "wikipedia", "ted") and how many entries it has. */
+export type RemoteZimCategory = {
+  name: string
+  count: number
+}
+
 export type RemoteZimFileEntry = {
   id: string
   title: string
@@ -70,6 +76,11 @@ export type RemoteZimFileEntry = {
   download_url: string
   author: string
   file_name: string
+  /** ISO 639-3 codes; more than one means a multilingual collection */
+  languages: string[]
+  category: string
+  /** Variant of the same content: "mini" (intro only), "nopic" (no images), "maxi" (full), or "" */
+  flavour: string
 }
 
 export type ExtractZIMContentOptions = {
