@@ -22,21 +22,15 @@ fi
 
 NOMAD_DIR="${INSTALL_DIR}"
 
-# On macOS, start native Ollama before Docker containers
+# On macOS, Ollama runs natively and is managed by the user (Ollama.app or `ollama serve`).
+# N.O.M.A.D. does not start it: only check that it answers and warn if it does not.
 if [[ "$PLATFORM" == "darwin" ]]; then
-  if command -v ollama &> /dev/null; then
-    echo "Starting Ollama service..."
-    # Start Ollama in the background if not already running
-    if ! pgrep -x "ollama" > /dev/null 2>&1; then
-      ollama serve &>/dev/null &
-      sleep 2
-      echo "✓ Ollama service started"
-    else
-      echo "✓ Ollama is already running"
-    fi
+  if curl -fsS --max-time 2 http://localhost:11434/api/version > /dev/null 2>&1; then
+    echo "✓ Ollama is reachable on localhost:11434"
   else
-    echo "Warning: Ollama is not installed. AI Assistant features will not be available."
+    echo "Warning: Ollama is not answering on localhost:11434. Start it yourself (Ollama.app or 'ollama serve') to use the AI Assistant."
   fi
+  echo ""
 fi
 
 echo "Finding Project N.O.M.A.D containers..."

@@ -43,12 +43,4 @@ else
     echo "Finished initiating graceful shutdown of all Project N.O.M.A.D containers."
 fi
 
-# On macOS, also stop native Ollama
-if [[ "$PLATFORM" == "darwin" ]]; then
-  if pgrep -x "ollama" > /dev/null 2>&1; then
-    echo ""
-    echo "Stopping native Ollama service..."
-    pkill -x "ollama" 2>/dev/null
-    echo "✓ Ollama service stopped"
-  fi
-fi
+# On macOS, Ollama runs natively and is managed by the user: it is left running on purpose.

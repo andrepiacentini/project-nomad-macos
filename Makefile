@@ -48,10 +48,10 @@ install: ## Run the installer (no sudo on macOS)
 uninstall: ## Run the uninstaller (asks before deleting anything)
 	bash "$(ROOT)/install/uninstall_nomad.sh"
 
-start: check-installed ## Start every N.O.M.A.D. container (and Ollama on macOS)
+start: check-installed ## Start every N.O.M.A.D. container (Ollama on macOS is left to you)
 	$(SUDO) bash "$(NOMAD_DIR)/start_nomad.sh"
 
-stop: check-installed ## Stop every N.O.M.A.D. container (and Ollama on macOS)
+stop: check-installed ## Stop every N.O.M.A.D. container (Ollama on macOS keeps running)
 	$(SUDO) bash "$(NOMAD_DIR)/stop_nomad.sh"
 
 restart: stop start ## Stop, then start everything
