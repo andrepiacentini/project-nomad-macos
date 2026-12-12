@@ -113,10 +113,16 @@ export default function SettingsPage(props: {
     total: string
     used: string
     subtext: string
+    tags?: string[]
   }[] = []
   if (validDisks.length > 0) {
     storageItems = validDisks.map((disk) => ({
-      label: disk.name || 'Unknown',
+      label: disk.label || disk.name || 'Unknown',
+      tags: [
+        disk.model && disk.model !== 'Unknown' ? disk.model : '',
+        disk.external ? ['External', disk.tran].filter(Boolean).join(' · ') : '',
+        disk.holdsNomadStorage ? 'NOMAD storage' : '',
+      ].filter(Boolean),
       value: disk.percentUsed || 0,
       total: disk.totalSize ? formatBytes(disk.totalSize) : 'N/A',
       used: disk.totalUsed ? formatBytes(disk.totalUsed) : 'N/A',

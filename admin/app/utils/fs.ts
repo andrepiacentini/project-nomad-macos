@@ -144,12 +144,11 @@ export function matchesDevice(fsPath: string, deviceName: string): boolean {
   }
 
   // LVM volumes use dashes instead of slashes
-  // e.g., ubuntu--vg-ubuntu--lv matches the device name
-  if (fsPath.includes(deviceName)) {
-    return true
-  }
-
-  return false
+  // e.g., ubuntu--vg-ubuntu--lv matches the device name.
+  // The name must not run on into more letters or digits: "disk1" is not "/dev/disk11",
+  // "sda1" is not "/dev/sda10".
+  const escaped = deviceName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`${escaped}(?![A-Za-z0-9])`).test(fsPath)
 }
 
 export function determineFileType(filename: string): 'image' | 'pdf' | 'text' | 'zim' | 'unknown' {

@@ -25,6 +25,9 @@ detect_platform() {
       # keeps all data on that drive (e.g. /Volumes/SSD/nomad/<clone> -> /Volumes/SSD/nomad/project-nomad).
       INSTALL_DIR="$(cd "${_PLATFORM_SH_DIR}/../.." && pwd)/project-nomad"
       COMPOSE_PROFILES="darwin"
+      # Host disk info collector (launchd). Kept off NOMAD_HOME on purpose: macOS blocks background jobs
+      # from external drives, where NOMAD_HOME often lives.
+      NOMAD_DISK_INFO_DIR="${HOME}/Library/Application Support/project-nomad"
       ;;
     *)
       echo "Unsupported platform: $PLATFORM"
@@ -61,7 +64,7 @@ detect_platform() {
   # Root of the git checkout (used on macOS to build the admin image from source)
   NOMAD_SOURCE_DIR="$(cd "${_PLATFORM_SH_DIR}/.." && pwd)"
 
-  export PLATFORM ARCH INSTALL_DIR COMPOSE_PROFILES GPU_TYPE OLLAMA_URL NOMAD_SOURCE_DIR
+  export PLATFORM ARCH INSTALL_DIR COMPOSE_PROFILES GPU_TYPE OLLAMA_URL NOMAD_SOURCE_DIR NOMAD_DISK_INFO_DIR
 }
 
 _PLATFORM_SH_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

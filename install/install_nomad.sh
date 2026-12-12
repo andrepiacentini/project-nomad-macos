@@ -512,12 +512,16 @@ OLLAMA_URL=${OLLAMA_URL}
 GPU_TYPE=${GPU_TYPE}
 ENVEOF
 
-  # macOS: build the admin image from this checkout (the published image is amd64-only and lacks the macOS changes)
+  # macOS: build the admin image from this checkout (the published image is amd64-only and lacks the macOS
+  # changes), and mount the host disk info written by the launchd collector (see setup_macos_disk_collector)
   if [[ "$PLATFORM" == "darwin" ]]; then
+    mkdir -p "${NOMAD_DISK_INFO_DIR}"
     cat >> "${NOMAD_DIR}/.env" <<ENVEOF
 NOMAD_SOURCE_DIR=${NOMAD_SOURCE_DIR}
 ADMIN_IMAGE=project-nomad-admin:local
 ADMIN_PULL_POLICY=build
+NOMAD_DISK_INFO_DIR=${NOMAD_DISK_INFO_DIR}
+NOMAD_DISK_INFO_FILE=/app/host-disk-info/nomad-disk-info.json
 ENVEOF
   fi
 
@@ -702,17 +706,22 @@ setup_macos_disk_collector() {
 
   echo -e "${YELLOW}#${RESET} Setting up disk info collector for macOS...\\n"
 
-  # Download the disk collector script to NOMAD_DIR
-  local collector_script="${NOMAD_DIR}/collect_disk_info.sh"
-  local collector_url="https://raw.githubusercontent.com/Crosstalk-Solutions/project-nomad/refs/heads/main/install/collect_disk_info.sh"
+  # The launchd job lives in ~/Library/Application Support, not in NOMAD_DIR: macOS blocks background
+  # jobs from external drives (the job fails to spawn with EX_CONFIG), and NOMAD_DIR is often on one.
+  # The admin container reads the JSON it writes through a read-only mount (see NOMAD_DISK_INFO_DIR).
+  mkdir -p "${NOMAD_DISK_INFO_DIR}/logs"
+  local collector_script="${NOMAD_DISK_INFO_DIR}/collect_disk_info.sh"
+  local collector_js="${NOMAD_DISK_INFO_DIR}/collect_disk_info_macos.js"
+  local base_url="https://raw.githubusercontent.com/Crosstalk-Solutions/project-nomad/refs/heads/main/install"
 
-  if ! fetch_install_file "collect_disk_info.sh" "$collector_url" "$collector_script"; then
-    echo -e "${YELLOW}#${RESET} Warning: Failed to download disk collector script. Disk info may not be available.\\n"
+  if ! fetch_install_file "collect_disk_info.sh" "${base_url}/collect_disk_info.sh" "$collector_script" \
+    || ! fetch_install_file "collect_disk_info_macos.js" "${base_url}/collect_disk_info_macos.js" "$collector_js"; then
+    echo -e "${YELLOW}#${RESET} Warning: Failed to install the disk collector. Disk info may not be available.\\n"
     return 0
   fi
   chmod +x "$collector_script"
 
-  # Create a launchd plist to run the disk collector periodically
+  # Create a launchd plist that runs the collector every 5 minutes and whenever a drive is mounted
   local plist_path="${HOME}/Library/LaunchAgents/com.projectnomad.disk-collector.plist"
   mkdir -p "${HOME}/Library/LaunchAgents"
 
@@ -730,26 +739,28 @@ setup_macos_disk_collector() {
     </array>
     <key>StartInterval</key>
     <integer>300</integer>
+    <key>StartOnMount</key>
+    <true/>
     <key>RunAtLoad</key>
     <true/>
     <key>StandardOutPath</key>
-    <string>${NOMAD_DIR}/storage/logs/disk-collector.log</string>
+    <string>${NOMAD_DISK_INFO_DIR}/logs/disk-collector.log</string>
     <key>StandardErrorPath</key>
-    <string>${NOMAD_DIR}/storage/logs/disk-collector-error.log</string>
+    <string>${NOMAD_DISK_INFO_DIR}/logs/disk-collector-error.log</string>
     <key>EnvironmentVariables</key>
     <dict>
-        <key>NOMAD_HOME</key>
-        <string>${NOMAD_DIR}</string>
+        <key>NOMAD_DISK_INFO_DIR</key>
+        <string>${NOMAD_DISK_INFO_DIR}</string>
     </dict>
 </dict>
 </plist>
 PLISTEOF
 
-  # Load the launchd job
+  # (Re)load the launchd job
   launchctl unload "$plist_path" 2>/dev/null || true
   launchctl load "$plist_path"
 
-  echo -e "${GREEN}#${RESET} Disk info collector configured via launchd.\\n"
+  echo -e "${GREEN}#${RESET} Disk info collector configured via launchd (data in ${NOMAD_DISK_INFO_DIR}).\\n"
 }
 
 success_message() {

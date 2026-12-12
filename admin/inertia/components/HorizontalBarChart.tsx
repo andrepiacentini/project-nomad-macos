@@ -7,6 +7,8 @@ interface HorizontalBarChartProps {
     total: string
     used: string
     type?: string
+    /** Extra chips shown after the label (e.g. "External · USB") */
+    tags?: string[]
   }>
   statuses?: Array<{
     label: string
@@ -65,11 +67,14 @@ export default function HorizontalBarChart({
           <div className="flex justify-between items-baseline">
             <div className="flex items-center gap-2">
               <span className="font-semibold text-desert-green">{item.label}</span>
-              {item.type && (
-                <span className="text-xs px-2 py-0.5 rounded bg-desert-stone-lighter text-desert-stone-dark font-mono">
-                  {item.type}
+              {[item.type, ...(item.tags ?? [])].filter(Boolean).map((tag) => (
+                <span
+                  key={tag}
+                  className="text-xs px-2 py-0.5 rounded bg-desert-stone-lighter text-desert-stone-dark font-mono"
+                >
+                  {tag}
                 </span>
-              )}
+              ))}
             </div>
             <div className="text-sm text-desert-stone-dark font-mono">
               {item.used} / {item.total}

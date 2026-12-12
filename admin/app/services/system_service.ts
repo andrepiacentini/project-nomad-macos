@@ -224,10 +224,10 @@ export class SystemService {
       let disk: NomadDiskInfo[] = []
 
       try {
-        const diskInfoRawString = await getFile(
-          path.join(process.cwd(), SystemService.diskInfoFile),
-          'string'
-        )
+        // macOS: the host collector writes outside the storage folder (background jobs may not
+        // write to external drives), and the file is mounted at NOMAD_DISK_INFO_FILE
+        const diskInfoFile = env.get('NOMAD_DISK_INFO_FILE') || path.join(process.cwd(), SystemService.diskInfoFile)
+        const diskInfoRawString = await getFile(diskInfoFile, 'string')
 
         diskInfo = (
           diskInfoRawString
@@ -490,7 +490,7 @@ export class SystemService {
       return []
     }
 
-    return diskLayout.blockdevices
+    const disks = diskLayout.blockdevices
       .filter((disk) => disk.type === 'disk') // Only physical disks
       .map((disk) => {
         const filesystems = getAllFilesystems(disk, fsSize)
@@ -502,6 +502,10 @@ export class SystemService {
 
         return {
           name: disk.name,
+          label: disk.label || '',
+          external: disk.external || false,
+          removable: disk.removable || false,
+          holdsNomadStorage: false,
           model: disk.model || 'Unknown',
           vendor: disk.vendor || '',
           rota: disk.rota || false,
@@ -519,6 +523,25 @@ export class SystemService {
           })),
         }
       })
+
+    // Mark the disk whose mount point is the longest prefix of the NOMAD storage path
+    // ("/Volumes/SSD" beats "/" for "/Volumes/SSD/nomad/storage")
+    const storagePath = env.get('NOMAD_STORAGE_PATH')
+    if (storagePath) {
+      let best: { disk: NomadDiskInfo; length: number } | null = null
+      for (const disk of disks) {
+        for (const fs of disk.filesystems) {
+          const mount = fs.mount.endsWith('/') ? fs.mount : `${fs.mount}/`
+          const isPrefix = fs.mount === '/' || `${storagePath}/`.startsWith(mount)
+          if (isPrefix && (!best || fs.mount.length > best.length)) {
+            best = { disk, length: fs.mount.length }
+          }
+        }
+      }
+      if (best) best.disk.holdsNomadStorage = true
+    }
+
+    return disks
   }
 
 }

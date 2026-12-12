@@ -305,7 +305,11 @@ export default function EasySetupWizard(props: { system: { services: ServiceSlim
     const validDisks = systemInfo.disk.filter((d) => d.totalSize > 0)
     if (validDisks.length === 0) return null
 
-    // Prefer disk containing root mount (/) or /storage mount
+    // Prefer the disk that holds NOMAD's storage folder (it may be an external drive)
+    const storageDisk = validDisks.find((d) => d.holdsNomadStorage)
+    if (storageDisk) return storageDisk
+
+    // Then the disk containing root mount (/) or /storage mount
     const diskWithRoot = validDisks.find((d) =>
       d.filesystems?.some((fs) => fs.mount === '/' || fs.mount === '/storage')
     )

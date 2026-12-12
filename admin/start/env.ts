@@ -26,6 +26,8 @@ export default await Env.create(new URL('../', import.meta.url), {
   |----------------------------------------------------------
   */
   NOMAD_STORAGE_PATH: Env.schema.string.optional(),
+  // Absolute path of the host disk info JSON (macOS mounts it from outside the storage folder)
+  NOMAD_DISK_INFO_FILE: Env.schema.string.optional(),
 
   /*
   |----------------------------------------------------------
