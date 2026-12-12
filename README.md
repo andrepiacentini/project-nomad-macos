@@ -166,3 +166,5 @@ sudo bash /opt/project-nomad/update_nomad.sh
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Crosstalk-Solutions/project-nomad/refs/heads/main/install/uninstall_nomad.sh -o uninstall_nomad.sh && sudo bash uninstall_nomad.sh
 ```
+
+###### Database access - MySQL and Redis are not exposed on host ports. To query them, connect a GUI client, or back up the database, see [Accessing MySQL and Redis from the host](docs/database-access.md)

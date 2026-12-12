@@ -210,7 +210,12 @@ check_is_debug_mode(){
 generateRandomPass() {
   local length="${1:-32}"
   local password
-  password=$(tr -dc 'A-Za-z0-9' < /dev/urandom | head -c "$length")
+  # LC_ALL=C: on macOS, tr under a UTF-8 locale aborts on random bytes ("Illegal byte sequence") and returns an empty string
+  password=$(LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c "$length")
+  if [[ ${#password} -ne $length ]]; then
+    echo -e "${RED}#${RESET} Failed to generate a random password (got ${#password} of ${length} characters)." >&2
+    exit 1
+  fi
   echo "$password"
 }
 
@@ -477,9 +482,10 @@ download_management_compose_file() {
   fi
   echo -e "${GREEN}#${RESET} Docker compose file downloaded successfully to $compose_file_path.\\n"
 
-  local app_key=$(generateRandomPass)
-  local db_root_password=$(generateRandomPass)
-  local db_user_password=$(generateRandomPass)
+  local app_key db_root_password db_user_password
+  app_key=$(generateRandomPass) || exit 1
+  db_root_password=$(generateRandomPass) || exit 1
+  db_user_password=$(generateRandomPass) || exit 1
 
   echo -e "${YELLOW}#${RESET} Configuring docker-compose file env variables...\\n"
 
