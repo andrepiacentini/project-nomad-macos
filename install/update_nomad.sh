@@ -37,6 +37,14 @@ source "${SCRIPT_DIR}/platform.sh" 2>/dev/null || {
   esac
 }
 
+# A copy installed into NOMAD_DIR sits next to compose.yml: that folder is the install dir.
+# NOMAD_INSTALL_DIR, when set, overrides both.
+if [[ -n "${NOMAD_INSTALL_DIR:-}" ]]; then
+  INSTALL_DIR="${NOMAD_INSTALL_DIR%/}"
+elif [[ -f "${SCRIPT_DIR}/compose.yml" ]]; then
+  INSTALL_DIR="${SCRIPT_DIR}"
+fi
+
 NOMAD_DIR="$INSTALL_DIR"
 
 ###################################################################################################################################################################################################
@@ -147,13 +155,16 @@ force_recreate() {
   echo -e "${YELLOW}#${RESET} Pulling the latest Docker images..."
 
   local compose_cmd="docker compose -p project-nomad -f ${NOMAD_DIR}/compose.yml"
+  local pull_args=""
   if [[ "$PLATFORM" == "darwin" ]]; then
     compose_cmd="$compose_cmd --profile darwin"
+    # The admin image is built from source on macOS: pull the rest, rebuild admin on `up` (run `git pull` first)
+    pull_args="--ignore-buildable"
   else
     compose_cmd="$compose_cmd --profile linux"
   fi
 
-  if ! $compose_cmd pull; then
+  if ! $compose_cmd pull $pull_args; then
     echo -e "${RED}#${RESET} Failed to pull the latest Docker images. Please check your network connection and the Docker registry status, then try again."
     exit 1
   fi

@@ -1,8 +1,13 @@
 name: project-nomad
 services:
   admin:
-    image: ghcr.io/crosstalk-solutions/project-nomad:latest
-    pull_policy: always
+    # Linux pulls the published image. macOS sets ADMIN_IMAGE / ADMIN_PULL_POLICY in .env to build it from
+    # NOMAD_SOURCE_DIR instead: the published image is amd64-only and lacks this fork's macOS changes.
+    image: ${ADMIN_IMAGE:-ghcr.io/crosstalk-solutions/project-nomad:latest}
+    pull_policy: ${ADMIN_PULL_POLICY:-always}
+    build:
+      context: ${NOMAD_SOURCE_DIR:-.}
+      dockerfile: Dockerfile
     container_name: nomad_admin
     restart: unless-stopped
     extra_hosts:
@@ -33,6 +38,8 @@ services:
       - REDIS_PORT=6379
       - OLLAMA_URL=${OLLAMA_URL:-http://ollama:11434}
       - NOMAD_PLATFORM=${NOMAD_PLATFORM:-linux}
+      # Host path of the storage mount above; the admin uses it to bind child apps (Kiwix, Qdrant...) to the same place
+      - NOMAD_STORAGE_PATH=${NOMAD_HOME:-/opt/project-nomad}/storage
     depends_on:
       mysql:
         condition: service_healthy

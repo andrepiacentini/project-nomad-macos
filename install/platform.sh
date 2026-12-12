@@ -21,7 +21,9 @@ detect_platform() {
       ;;
     Darwin)
       PLATFORM="darwin"
-      INSTALL_DIR="${HOME}/project-nomad"
+      # Default: a "project-nomad" folder next to this git checkout, so a clone on an external drive
+      # keeps all data on that drive (e.g. /Volumes/SSD/nomad/<clone> -> /Volumes/SSD/nomad/project-nomad).
+      INSTALL_DIR="$(cd "${_PLATFORM_SH_DIR}/../.." && pwd)/project-nomad"
       COMPOSE_PROFILES="darwin"
       ;;
     *)
@@ -51,8 +53,18 @@ detect_platform() {
     OLLAMA_URL="http://ollama:11434"
   fi
 
-  export PLATFORM ARCH INSTALL_DIR COMPOSE_PROFILES GPU_TYPE OLLAMA_URL
+  # NOMAD_INSTALL_DIR always wins over the platform default
+  if [[ -n "${NOMAD_INSTALL_DIR:-}" ]]; then
+    INSTALL_DIR="${NOMAD_INSTALL_DIR%/}"
+  fi
+
+  # Root of the git checkout (used on macOS to build the admin image from source)
+  NOMAD_SOURCE_DIR="$(cd "${_PLATFORM_SH_DIR}/.." && pwd)"
+
+  export PLATFORM ARCH INSTALL_DIR COMPOSE_PROFILES GPU_TYPE OLLAMA_URL NOMAD_SOURCE_DIR
 }
+
+_PLATFORM_SH_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Auto-detect on source
 detect_platform

@@ -11,6 +11,14 @@ source "${SCRIPT_DIR}/platform.sh" 2>/dev/null || {
   esac
 }
 
+# A copy installed into NOMAD_DIR sits next to compose.yml: that folder is the install dir.
+# NOMAD_INSTALL_DIR, when set, overrides both.
+if [[ -n "${NOMAD_INSTALL_DIR:-}" ]]; then
+  INSTALL_DIR="${NOMAD_INSTALL_DIR%/}"
+elif [[ -f "${SCRIPT_DIR}/compose.yml" ]]; then
+  INSTALL_DIR="${SCRIPT_DIR}"
+fi
+
 echo "Finding running Docker containers for Project N.O.M.A.D..."
 
 containers=$(docker ps --filter "name=^nomad_" --format "{{.Names}}")

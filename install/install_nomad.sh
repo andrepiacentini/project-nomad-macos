@@ -48,6 +48,22 @@ STOP_SCRIPT_URL="https://raw.githubusercontent.com/Crosstalk-Solutions/project-n
 UPDATE_SCRIPT_URL="https://raw.githubusercontent.com/Crosstalk-Solutions/project-nomad/refs/heads/main/install/update_nomad.sh"
 WAIT_FOR_IT_SCRIPT_URL="https://raw.githubusercontent.com/vishnubob/wait-for-it/master/wait-for-it.sh"
 
+# Install a file into NOMAD_DIR. Prefers the copy shipped alongside this script (so a local checkout or fork
+# installs its own versions), and only falls back to downloading from upstream when the local copy is missing.
+# Usage: fetch_install_file <path relative to SCRIPT_DIR> <fallback URL> <destination>
+fetch_install_file() {
+  local local_rel="$1"
+  local url="$2"
+  local dest="$3"
+  local local_path="${SCRIPT_DIR}/${local_rel}"
+
+  if [[ -f "$local_path" ]]; then
+    cp "$local_path" "$dest"
+  else
+    curl -fsSL "$url" -o "$dest"
+  fi
+}
+
 script_option_debug='true'
 accepted_terms='false'
 local_ip_address=''
@@ -95,6 +111,13 @@ check_platform() {
   echo -e "${GREEN}#${RESET} Install directory: ${NOMAD_DIR}\\n"
 
   if [[ "$PLATFORM" == "darwin" ]]; then
+    if [[ "$EUID" -eq 0 ]]; then
+      header_red
+      echo -e "${RED}#${RESET} On macOS this script must NOT be run with sudo.\\n"
+      echo -e "${RED}#${RESET} Running as root leaves ${NOMAD_DIR} owned by root and installs the launchd job for the wrong user."
+      echo -e "${RED}#${RESET} Run it as your normal user instead: bash $(basename "$0")"
+      exit 1
+    fi
     echo -e "${GREEN}#${RESET} macOS detected. Ollama will run natively (not in Docker).\\n"
     if [[ "$GPU_TYPE" == "apple_metal" ]]; then
       echo -e "${GREEN}#${RESET} Apple Silicon detected. Ollama will use Metal/MPS acceleration.\\n"
@@ -448,7 +471,7 @@ download_management_compose_file() {
   local compose_file_path="${NOMAD_DIR}/compose.yml"
 
   echo -e "${YELLOW}#${RESET} Downloading docker-compose file for management...\\n"
-  if ! curl -fsSL "$MANAGEMENT_COMPOSE_FILE_URL" -o "$compose_file_path"; then
+  if ! fetch_install_file "management_compose.yaml" "$MANAGEMENT_COMPOSE_FILE_URL" "$compose_file_path"; then
     echo -e "${RED}#${RESET} Failed to download the docker compose file. Please check the URL and try again."
     exit 1
   fi
@@ -483,6 +506,15 @@ OLLAMA_URL=${OLLAMA_URL}
 GPU_TYPE=${GPU_TYPE}
 ENVEOF
 
+  # macOS: build the admin image from this checkout (the published image is amd64-only and lacks the macOS changes)
+  if [[ "$PLATFORM" == "darwin" ]]; then
+    cat >> "${NOMAD_DIR}/.env" <<ENVEOF
+NOMAD_SOURCE_DIR=${NOMAD_SOURCE_DIR}
+ADMIN_IMAGE=project-nomad-admin:local
+ADMIN_PULL_POLICY=build
+ENVEOF
+  fi
+
   echo -e "${GREEN}#${RESET} Docker compose file configured successfully.\\n"
 }
 
@@ -502,7 +534,7 @@ download_entrypoint_script() {
   local entrypoint_script_path="${NOMAD_DIR}/entrypoint.sh"
 
   echo -e "${YELLOW}#${RESET} Downloading entrypoint script...\\n"
-  if ! curl -fsSL "$ENTRYPOINT_SCRIPT_URL" -o "$entrypoint_script_path"; then
+  if ! fetch_install_file "entrypoint.sh" "$ENTRYPOINT_SCRIPT_URL" "$entrypoint_script_path"; then
     echo -e "${RED}#${RESET} Failed to download the entrypoint script. Please check the URL and try again."
     exit 1
   fi
@@ -524,14 +556,14 @@ download_sidecar_files() {
   local sidecar_script_path="${NOMAD_DIR}/sidecar-updater/update-watcher.sh"
 
   echo -e "${YELLOW}#${RESET} Downloading sidecar updater Dockerfile...\\n"
-  if ! curl -fsSL "$SIDECAR_UPDATER_DOCKERFILE_URL" -o "$sidecar_dockerfile_path"; then
+  if ! fetch_install_file "sidecar-updater/Dockerfile" "$SIDECAR_UPDATER_DOCKERFILE_URL" "$sidecar_dockerfile_path"; then
     echo -e "${RED}#${RESET} Failed to download the sidecar updater Dockerfile. Please check the URL and try again."
     exit 1
   fi
   echo -e "${GREEN}#${RESET} Sidecar updater Dockerfile downloaded successfully to $sidecar_dockerfile_path.\\n"
 
   echo -e "${YELLOW}#${RESET} Downloading sidecar updater script...\\n"
-  if ! curl -fsSL "$SIDECAR_UPDATER_SCRIPT_URL" -o "$sidecar_script_path"; then
+  if ! fetch_install_file "sidecar-updater/update-watcher.sh" "$SIDECAR_UPDATER_SCRIPT_URL" "$sidecar_script_path"; then
     echo -e "${RED}#${RESET} Failed to download the sidecar updater script. Please check the URL and try again."
     exit 1
   fi
@@ -545,19 +577,19 @@ download_helper_scripts() {
   local update_script_path="${NOMAD_DIR}/update_nomad.sh"
 
   echo -e "${YELLOW}#${RESET} Downloading helper scripts...\\n"
-  if ! curl -fsSL "$START_SCRIPT_URL" -o "$start_script_path"; then
+  if ! fetch_install_file "start_nomad.sh" "$START_SCRIPT_URL" "$start_script_path"; then
     echo -e "${RED}#${RESET} Failed to download the start script. Please check the URL and try again."
     exit 1
   fi
   chmod +x "$start_script_path"
 
-  if ! curl -fsSL "$STOP_SCRIPT_URL" -o "$stop_script_path"; then
+  if ! fetch_install_file "stop_nomad.sh" "$STOP_SCRIPT_URL" "$stop_script_path"; then
     echo -e "${RED}#${RESET} Failed to download the stop script. Please check the URL and try again."
     exit 1
   fi
   chmod +x "$stop_script_path"
 
-  if ! curl -fsSL "$UPDATE_SCRIPT_URL" -o "$update_script_path"; then
+  if ! fetch_install_file "update_nomad.sh" "$UPDATE_SCRIPT_URL" "$update_script_path"; then
     echo -e "${RED}#${RESET} Failed to download the update script. Please check the URL and try again."
     exit 1
   fi
@@ -573,6 +605,7 @@ start_management_containers() {
 
   if [[ "$PLATFORM" == "darwin" ]]; then
     compose_cmd="$compose_cmd --profile darwin"
+    echo -e "${YELLOW}#${RESET} The admin image is built from ${NOMAD_SOURCE_DIR}. The first build takes several minutes.\\n"
   else
     compose_cmd="$compose_cmd --profile linux"
     compose_cmd="sudo $compose_cmd"
@@ -667,7 +700,7 @@ setup_macos_disk_collector() {
   local collector_script="${NOMAD_DIR}/collect_disk_info.sh"
   local collector_url="https://raw.githubusercontent.com/Crosstalk-Solutions/project-nomad/refs/heads/main/install/collect_disk_info.sh"
 
-  if ! curl -fsSL "$collector_url" -o "$collector_script"; then
+  if ! fetch_install_file "collect_disk_info.sh" "$collector_url" "$collector_script"; then
     echo -e "${YELLOW}#${RESET} Warning: Failed to download disk collector script. Disk info may not be available.\\n"
     return 0
   fi
