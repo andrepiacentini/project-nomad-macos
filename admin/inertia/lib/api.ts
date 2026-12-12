@@ -1,5 +1,10 @@
 import axios, { AxiosInstance } from 'axios'
-import { ListRemoteZimFilesResponse, ListZimFilesResponse, RemoteZimLanguage } from '../../types/zim'
+import {
+  ListRemoteZimFilesResponse,
+  ListZimFilesResponse,
+  RemoteZimCategory,
+  RemoteZimLanguage,
+} from '../../types/zim'
 import { ServiceSlim } from '../../types/services'
 import { FileEntry } from '../../types/files'
 import { CheckLatestVersionResult, SystemInformationResponse, SystemUpdateStatus } from '../../types/system'
@@ -496,12 +501,18 @@ class API {
     count = 12,
     query,
     lang,
+    category,
+    exclusive,
   }: {
     start?: number
     count?: number
     query?: string
     /** ISO 639-3 code from listRemoteZimLanguages, or "all" */
     lang?: string
+    /** Category name from listRemoteZimCategories */
+    category?: string
+    /** Only entries in `lang` alone (hide multilingual collections) */
+    exclusive?: boolean
   }) {
     return catchInternal(async () => {
       return await this.client.get<ListRemoteZimFilesResponse>('/zim/list-remote', {
@@ -510,8 +521,19 @@ class API {
           count,
           query,
           lang,
+          category,
+          exclusive,
         },
       })
+    })()
+  }
+
+  async listRemoteZimCategories({ lang, exclusive }: { lang?: string; exclusive?: boolean }) {
+    return catchInternal(async () => {
+      const response = await this.client.get<RemoteZimCategory[]>('/zim/remote-categories', {
+        params: { lang, exclusive },
+      })
+      return response.data
     })()
   }
 

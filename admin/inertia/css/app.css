@@ -34,6 +34,20 @@
   --color-desert-stone: #75756a;
   --color-desert-stone-light: #8f8f82;
   --color-desert-stone-lighter: #afafa5;
+
+  /* Brief highlight for rows that were just added to a list */
+  --animate-row-flash: row-flash 1.8s ease-out;
+  @keyframes row-flash {
+    0%,
+    25% {
+      background-color: var(--color-desert-sand);
+      box-shadow: inset 4px 0 0 var(--color-desert-orange-light);
+    }
+    100% {
+      background-color: transparent;
+      box-shadow: inset 4px 0 0 transparent;
+    }
+  }
 }
 
 body {

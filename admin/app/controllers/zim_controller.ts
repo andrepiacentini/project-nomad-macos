@@ -6,7 +6,7 @@ import {
   remoteDownloadWithMetadataValidator,
   selectWikipediaValidator,
 } from '#validators/common'
-import { listRemoteZimValidator } from '#validators/zim'
+import { listRemoteZimCategoriesValidator, listRemoteZimValidator } from '#validators/zim'
 import { inject } from '@adonisjs/core'
 import type { HttpContext } from '@adonisjs/core/http'
 
@@ -20,8 +20,13 @@ export default class ZimController {
 
   async listRemote({ request }: HttpContext) {
     const payload = await request.validateUsing(listRemoteZimValidator)
-    const { start = 0, count = 12, query, lang } = payload
-    return await this.zimService.listRemote({ start, count, query, lang })
+    const { start = 0, count = 12, query, lang, category, exclusive } = payload
+    return await this.zimService.listRemote({ start, count, query, lang, category, exclusive })
+  }
+
+  async listRemoteCategories({ request }: HttpContext) {
+    const { lang, exclusive } = await request.validateUsing(listRemoteZimCategoriesValidator)
+    return await this.zimService.listRemoteCategories({ lang, exclusive })
   }
 
   async listRemoteLanguages({}: HttpContext) {

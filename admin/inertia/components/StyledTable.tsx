@@ -12,6 +12,8 @@ export type StyledTableProps<T extends { [key: string]: any }> = {
   data?: T[]
   noDataText?: string
   onRowClick?: (record: T) => void
+  /** Extra classes for a row, e.g. to highlight it */
+  rowClassName?: (record: T, index: number) => string | undefined
   columns?: {
     accessor: keyof T
     title?: React.ReactNode
@@ -40,6 +42,7 @@ function StyledTable<T extends { [key: string]: any }>({
   data = [],
   noDataText = 'No records found',
   onRowClick,
+  rowClassName,
   columns = [],
   className = '',
   ref,
@@ -122,7 +125,8 @@ function StyledTable<T extends { [key: string]: any }>({
                     }}
                     className={classNames(
                       rowLines ? 'border-b border-gray-200' : '',
-                      onRowClick ? `cursor-pointer hover:bg-gray-100 ` : ''
+                      onRowClick ? `cursor-pointer hover:bg-gray-100 ` : '',
+                      rowClassName?.(record, recordIdx) || ''
                     )}
                   >
                     {expandable && (
