@@ -166,6 +166,9 @@ router
 
     router.get('/wikipedia', [ZimController, 'getWikipediaState'])
     router.post('/wikipedia/select', [ZimController, 'selectWikipedia'])
+    router.get('/partial', [ZimController, 'listPartial'])
+    router.post('/partial/:filename/resume', [ZimController, 'resumePartial'])
+    router.delete('/partial/:filename', [ZimController, 'deletePartial'])
     router.delete('/:filename', [ZimController, 'delete'])
   })
   .prefix('/api/zim')

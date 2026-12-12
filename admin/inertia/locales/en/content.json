@@ -79,11 +79,36 @@
     "columns": {
       "title": "Title",
       "summary": "Summary",
-      "actions": "Actions"
+      "actions": "Actions",
+      "size": "Size"
     },
     "confirmDelete": {
       "title": "Confirm Delete?",
       "body": "Are you sure you want to delete {{name}}? This action cannot be undone."
+    },
+    "partial": {
+      "title": "Partial downloads",
+      "subtitle": "Files still downloading, or downloads that stopped before finishing. Resume continues a stopped download from where it stopped, keeping what was already downloaded.",
+      "empty": "No partial downloads.",
+      "columns": {
+        "file": "File",
+        "downloaded": "Downloaded",
+        "modified": "Last change",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "status": {
+        "downloading": "Downloading · {{progress}}%",
+        "stopped": "Stopped"
+      },
+      "deleteDisabled": "Wait for the download to finish",
+      "confirmDelete": {
+        "title": "Delete partial download?",
+        "body": "Delete {{name}}? The {{size}} already downloaded will be lost and the download will start from zero next time."
+      },
+      "resume": "Resume",
+      "resumed": "Download resumed",
+      "resumeFailed": "Could not resume the download"
     }
   },
   "activeDownloads": {

@@ -111,11 +111,23 @@ export class RunDownloadJob {
     }
   }
 
+  /**
+   * The pending (waiting, running or delayed) job for this URL, if any.
+   * A failed or finished job is removed instead of returned: it kept the URL's fixed job id, so it
+   * would otherwise block every later download of the same URL ("already in progress").
+   */
   static async getByUrl(url: string): Promise<Job | undefined> {
     const queueService = new QueueService()
     const queue = queueService.getQueue(this.queue)
     const jobId = this.getJobId(url)
-    return await queue.getJob(jobId)
+    const job = await queue.getJob(jobId)
+    if (!job) return undefined
+    const state = await job.getState()
+    if (state === 'failed' || state === 'completed') {
+      await job.remove()
+      return undefined
+    }
+    return job
   }
 
   static async dispatch(params: RunDownloadJobParams) {

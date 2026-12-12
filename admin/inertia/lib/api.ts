@@ -3,6 +3,7 @@ import i18n, { currentLanguage } from './i18n'
 import {
   ListRemoteZimFilesResponse,
   ListZimFilesResponse,
+  ListPartialZimFilesResponse,
   RemoteZimCategory,
   RemoteZimLanguage,
 } from '../../types/zim'
@@ -553,6 +554,43 @@ class API {
   async listZimFiles() {
     return catchInternal(async () => {
       return await this.client.get<ListZimFilesResponse>('/zim/list')
+    })()
+  }
+
+  async deleteZimFile(filename: string) {
+    return catchInternal(async () => {
+      const response = await this.client.delete<{ message: string }>(
+        `/zim/${encodeURIComponent(filename)}`
+      )
+      return response.data
+    })()
+  }
+
+  /** ".zim.part" files: downloads in progress and downloads that stopped */
+  async listPartialZimFiles() {
+    return catchInternal(async () => {
+      const response = await this.client.get<ListPartialZimFilesResponse>('/zim/partial')
+      return response.data
+    })()
+  }
+
+  /**
+   * Resumes a stopped partial download. Not wrapped in catchInternal: the caller shows the server's
+   * message, which says why a download cannot be resumed.
+   */
+  async resumePartialZimFile(filename: string) {
+    const response = await this.client.post<{ message: string }>(
+      `/zim/partial/${encodeURIComponent(filename)}/resume`
+    )
+    return response.data
+  }
+
+  async deletePartialZimFile(filename: string) {
+    return catchInternal(async () => {
+      const response = await this.client.delete<{ message: string }>(
+        `/zim/partial/${encodeURIComponent(filename)}`
+      )
+      return response.data
     })()
   }
 

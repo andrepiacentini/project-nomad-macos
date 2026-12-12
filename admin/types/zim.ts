@@ -7,6 +7,21 @@ export type ZimFileWithMetadata = FileEntry & {
   size_bytes: number | null
 }
 
+/** A ".zim.part" file: a ZIM download in progress, or one that stopped and was never finished */
+export type PartialZimFile = {
+  name: string
+  size_bytes: number
+  modified_at: string
+  /** A download job for this file is waiting or running */
+  downloading: boolean
+  /** Job progress in percent, when downloading */
+  progress: number | null
+}
+
+export type ListPartialZimFilesResponse = {
+  files: PartialZimFile[]
+}
+
 export type ListZimFilesResponse = {
   files: ZimFileWithMetadata[]
   next?: string

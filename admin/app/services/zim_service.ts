@@ -4,6 +4,7 @@ import {
   RemoteZimFileEntry,
   RemoteZimCategory,
   RemoteZimLanguage,
+  PartialZimFile,
 } from '../../types/zim.js'
 import axios from 'axios'
 import { XMLParser } from 'fast-xml-parser'
@@ -18,8 +19,9 @@ import {
   listDirectoryContents,
   ZIM_STORAGE_PATH,
 } from '../utils/fs.js'
-import { join, resolve, sep } from 'path'
-import { WikipediaOption, WikipediaState } from '../../types/downloads.js'
+import { basename, join, resolve, sep } from 'path'
+import { QueueService } from './queue_service.js'
+import { RunDownloadJobParams, WikipediaOption, WikipediaState } from '../../types/downloads.js'
 import vine from '@vinejs/vine'
 import { wikipediaOptionsFileSchema } from '#validators/curated_collections'
 import WikipediaSelection from '#models/wikipedia_selection'
@@ -57,11 +59,160 @@ export class ZimService {
     await ensureDirectoryExists(dirPath)
 
     const all = await listDirectoryContents(dirPath)
-    const files = all.filter((item) => item.name.endsWith('.zim'))
+    const zimEntries = all.filter((item) => item.type === 'file' && item.name.endsWith('.zim'))
+    const files = await Promise.all(
+      zimEntries.map(async (item) => {
+        const stats = await getFileStatsIfExists(join(dirPath, item.name))
+        return { ...item, size_bytes: stats ? Number(stats.size) : null }
+      })
+    )
 
     return {
       files,
     }
+  }
+
+  /**
+   * ".zim.part" files: downloads still running, and downloads that stopped (admin restarted, network
+   * failure, job gave up) and left their partial data behind. See doResumableDownload.
+   */
+  async listPartial(): Promise<{ files: PartialZimFile[] }> {
+    const dirPath = join(process.cwd(), ZIM_STORAGE_PATH)
+    await ensureDirectoryExists(dirPath)
+
+    const all = await listDirectoryContents(dirPath)
+    const partEntries = all.filter((item) => item.type === 'file' && item.name.endsWith('.zim.part'))
+    if (partEntries.length === 0) return { files: [] }
+
+    const jobsByPartName = await this.activeDownloadJobsByPartName()
+    const files = await Promise.all(
+      partEntries.map(async (item) => {
+        const stats = await getFileStatsIfExists(join(dirPath, item.name))
+        const job = jobsByPartName.get(item.name)
+        return {
+          name: item.name,
+          size_bytes: stats ? Number(stats.size) : 0,
+          modified_at: stats ? new Date(stats.modifiedTime).toISOString() : new Date(0).toISOString(),
+          downloading: Boolean(job),
+          progress: job ? job.progress : null,
+        }
+      })
+    )
+    files.sort((a, b) => a.name.localeCompare(b.name))
+    return { files }
+  }
+
+  /** Deletes a stopped partial download. Refuses while its download job is still waiting or running. */
+  async deletePartial(file: string): Promise<void> {
+    const fileName = file.endsWith('.zim.part') ? file : `${file.replace(/\.zim$/, '')}.zim.part`
+
+    const basePath = resolve(join(process.cwd(), ZIM_STORAGE_PATH))
+    const fullPath = resolve(join(basePath, fileName))
+    // Prevent path traversal — resolved path must stay within the storage directory
+    if (!fullPath.startsWith(basePath + sep)) {
+      throw new Error('Invalid filename')
+    }
+
+    if (!(await getFileStatsIfExists(fullPath))) {
+      throw new Error('not_found')
+    }
+    if ((await this.activeDownloadJobsByPartName()).has(fileName)) {
+      throw new Error('download_in_progress')
+    }
+
+    await deleteFileIfExists(fullPath)
+  }
+
+  /**
+   * Resumes a stopped partial download from where it stopped (HTTP Range, see doResumableDownload).
+   * The source URL comes from the download's failed job, still kept in the queue; failing that, from the
+   * Kiwix catalog.
+   */
+  async resumePartial(file: string): Promise<{ filename: string }> {
+    const fileName = file.endsWith('.zim.part') ? file : `${file.replace(/\.zim$/, '')}.zim.part`
+    const finalName = fileName.replace(/\.part$/, '')
+
+    const basePath = resolve(join(process.cwd(), ZIM_STORAGE_PATH))
+    const fullPath = resolve(join(basePath, fileName))
+    if (!fullPath.startsWith(basePath + sep)) {
+      throw new Error('Invalid filename')
+    }
+    if (!(await getFileStatsIfExists(fullPath))) {
+      throw new Error('not_found')
+    }
+    if ((await this.activeDownloadJobsByPartName()).has(fileName)) {
+      throw new Error('download_in_progress')
+    }
+
+    const queue = new QueueService().getQueue(RunDownloadJob.queue)
+    const oldJob = (await queue.getJobs(['failed', 'completed'])).find(
+      (job) => job.data?.filepath && basename(job.data.filepath) === finalName
+    )
+
+    let params: RunDownloadJobParams
+    if (oldJob) {
+      params = { ...(oldJob.data as RunDownloadJobParams) }
+      // Free the URL's fixed job id for the new job
+      await oldJob.remove()
+    } else {
+      const url = await this.findKiwixDownloadUrl(finalName)
+      if (!url) throw new Error('source_unknown')
+      const parsed = CollectionManifestService.parseZimFilename(finalName)
+      params = {
+        url,
+        filepath: join(process.cwd(), ZIM_STORAGE_PATH, finalName),
+        timeout: 30000,
+        allowedMimeTypes: ZIM_MIME_TYPES,
+        filetype: 'zim',
+        resourceMetadata: parsed
+          ? { resource_id: parsed.resource_id, version: parsed.version, collection_ref: null }
+          : undefined,
+      }
+    }
+    // Never start over: keep the bytes already downloaded
+    params.forceNew = false
+
+    const result = await RunDownloadJob.dispatch(params)
+    if (!result?.job) throw new Error('Failed to dispatch download job')
+    logger.info(`[ZimService] Resumed partial download ${fileName} from ${params.url}`)
+    return { filename: finalName }
+  }
+
+  /** Looks a ZIM file name up in the Kiwix catalog and returns its download URL */
+  private async findKiwixDownloadUrl(fileName: string): Promise<string | null> {
+    const parsed = CollectionManifestService.parseZimFilename(fileName)
+    if (!parsed) return null
+    // Catalog names leave the flavour out: wikipedia_pt_all_maxi_2026-05.zim is listed as wikipedia_pt_all
+    const names = [...new Set([parsed.resource_id, parsed.resource_id.replace(/_(maxi|mini|nopic)$/, '')])]
+    const escaped = fileName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    for (const name of names) {
+      try {
+        const res = await axios.get(`${KIWIX_CATALOG_BASE_URL}/entries`, {
+          params: { name, count: 50 },
+          responseType: 'text',
+          timeout: 15000,
+        })
+        const match = String(res.data).match(new RegExp(`href="(https?://[^"]*/${escaped})\\.meta4"`))
+        if (match) return match[1]
+      } catch (error) {
+        logger.warn(`[ZimService] Catalog lookup for ${name} failed: ${error.message}`)
+      }
+    }
+    return null
+  }
+
+  /** Waiting/running ZIM download jobs, keyed by the name of the ".zim.part" file they write */
+  private async activeDownloadJobsByPartName(): Promise<Map<string, { progress: number }>> {
+    const queue = new QueueService().getQueue(RunDownloadJob.queue)
+    const jobs = await queue.getJobs(['waiting', 'active', 'delayed'])
+    const map = new Map<string, { progress: number }>()
+    for (const job of jobs) {
+      const filepath: string | undefined = job.data?.filepath
+      if (!filepath || !filepath.endsWith('.zim')) continue
+      const progress = Number.parseInt(String(job.progress ?? 0), 10)
+      map.set(`${basename(filepath)}.part`, { progress: Number.isFinite(progress) ? progress : 0 })
+    }
+    return map
   }
 
   async listRemote({
